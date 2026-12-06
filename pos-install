@@ -1,0 +1,550 @@
+#!/usr/bin/env bash
+# pos-install - installs Slorog Mandiri on the fresh Ubuntu 24.04 VPS of a customer with one command (rancangan M2 §2 butir 1;
+# rencana tahap 2): the packages, the secrets and the installation key, the bundle and the images verified with the cosign key of
+# Slorog, HTTPS by Caddy and Let's Encrypt, the organisation and its owner, the first lease of the licence, the first full backup and
+# the timers. Run again, it keeps what exists (secrets, .env, organisation, an active licence, a full backup) and does what failed; an
+# S3 bucket named on a later run replaces the stored S3 settings (a bucket added later, or a key typed wrong the first time).
+# --pulihkan restores a server that was lost onto a new VPS from its S3 bucket (rencana tahap 4), with the secrets.json of that server
+# put back at /etc/pos/secrets.json first: the same installation key, so the same licence. Steps 8 to 11 then restore along the newest
+# WAL of the bucket, deploy with Caddy closed and check that the replay reached that WAL, check the data, ask the owner on the terminal,
+# and only then open Caddy; the bucket gets its full backup of the new timeline last. Run again, it goes on from the marker
+# /var/lib/pos/restored. A plain install over a bucket that holds backups is refused: it would serve an empty database.
+# Usage (sudo); without --ya it asks on the terminal what it is not given:
+#   pos-install --versi vX.Y.Z --domain toko.contoh.id --email pemilik@contoh.id --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX
+#               --organisasi "Toko Contoh" --nama-pemilik "Budi" [--sandi-file F]
+#               [--s3-endpoint HOST --s3-region R --s3-bucket B --s3-kredensial-file F [--s3-ca F] | --tanpa-cadangan-luar]
+#               [--registry ghcr.io/slorog/mandiri] [--env-tambahan F] [--ya]
+#   pos-install --pulihkan --versi vX.Y.Z --domain toko.contoh.id --email pemilik@contoh.id
+#               --s3-endpoint HOST --s3-region R --s3-bucket B --s3-kredensial-file F [--s3-ca F] [--registry …]
+# The back-office answers on DOMAIN and the API on api.DOMAIN: both need an A record to this server before the install.
+# --s3-kredensial-file holds the lines S3_KEY=… and S3_SECRET=…; --s3-ca the CA of a private S3 endpoint (a MinIO of the office), dropped
+# by a later run with --s3-… without it; --env-tambahan lines go to /opt/pos/.env once (support).
+# POS_INSTALL_ROOT, POS_INSTALL_MEMINFO and POS_INSTALL_SHA256SUM exist for deploy/test/test-pos-install.sh, POS_INSTALL_COSIGN_PUB,
+# POS_INSTALL_MIN_DISK_GB and POS_RESTORE_NETWORK for make mandiri-test; none of them is set on a customer server.
+set -Eeuo pipefail
+R=${POS_INSTALL_ROOT:-} # a scratch root for deploy/test/test-pos-install.sh; empty on a server
+ETC=$R/etc/pos OPT=$R/opt/pos SBIN=$R/usr/local/sbin STATE=$R/var/lib/pos
+SECRETS=$ETC/secrets.json COSIGN=$R/usr/local/bin/cosign SHA256SUM=${POS_INSTALL_SHA256SUM:-sha256sum}
+COSIGN_VERSION=v3.1.4
+cosign_sha256() { # cosign_sha256 ARCH: the pinned hash of cosign for ARCH (= deploy/scripts/tools.lock), nothing for another one
+  case $1 in
+    amd64) echo 424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa ;;
+    arm64) echo ade83b7aac62e131cacfe96d958948b2150cc9efec46a570a2649b8e27dedad2 ;;
+  esac
+}
+# The public half of the key Slorog signs its images with (= deploy/cosign.pub).
+COSIGN_PUB_PEM='-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEnxKNXfdanNHEQShHrIXPjyS5QwhL
+/uJ4HzpgY/XWEhoyoDSh2zJvrm0GrLzSvpWBujSXHWRV7PJg9Y0du8Y5rw==
+-----END PUBLIC KEY-----'
+PACKAGES="jq curl ca-certificates openssl chrony unattended-upgrades ufw" # and Docker of Ubuntu: step 2
+
+say() { printf '\n== %s\n' "$*"; }
+gagal() { printf 'GAGAL: %s\n' "$1" >&2; exit "${2:-1}"; } # not "die": pos-lib.sh, sourced in step 9, has its own
+usage() { sed -n '/^# Usage/,/^# --s3-kredensial/p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 64; }
+interactive() { [ "$YA" = 0 ] && [ -t 0 ]; }
+ask() { # ask VAR FLAG PROMPT: a value the command line did not give, asked on a terminal
+  [ -z "${!1}" ] || return 0
+  interactive || gagal "$2 belum diisi" 64
+  local v; read -r -p "$3: " v; printf -v "$1" '%s' "$v"
+}
+esc() { printf '%s' "$1" | sed 's/[&\\#]/\\&/g'; } # a value for the replacement of sed s###
+
+VERSI="" DOMAIN="" EMAIL="" KODE="" ORG="" PEMILIK="" SANDI_FILE="" S3_ENDPOINT="" S3_REGION="" S3_BUCKET="" S3_KRED="" S3_CA=""
+TANPA_LUAR=0 REGISTRY=ghcr.io/slorog/mandiri ENV_EXTRA="" YA=0 PULIHKAN=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tanpa-cadangan-luar) TANPA_LUAR=1; shift; continue ;;
+    --ya) YA=1; shift; continue ;;
+    --pulihkan) PULIHKAN=1; shift; continue ;;
+    -h | --help) usage ;;
+  esac
+  [ $# -ge 2 ] || gagal "$1 butuh nilai" 64
+  case "$1" in
+    --versi) VERSI=$2 ;; --domain) DOMAIN=$2 ;; --email) EMAIL=$2 ;; --kode) KODE=$2 ;; --organisasi) ORG=$2 ;;
+    --nama-pemilik) PEMILIK=$2 ;; --sandi-file) SANDI_FILE=$2 ;; --s3-endpoint) S3_ENDPOINT=$2 ;; --s3-region) S3_REGION=$2 ;;
+    --s3-bucket) S3_BUCKET=$2 ;; --s3-kredensial-file) S3_KRED=$2 ;; --s3-ca) S3_CA=$2 ;; --registry) REGISTRY=$2 ;;
+    --env-tambahan) ENV_EXTRA=$2 ;;
+    *) echo "argumen tidak dikenal: $1" >&2; usage ;;
+  esac
+  shift 2
+done
+
+ask VERSI --versi "Versi Slorog Mandiri (contoh v0.1.0)"
+ask DOMAIN --domain "Domain back-office (contoh pos.perusahaan.co.id)"
+ask EMAIL --email "Surel pemilik (juga untuk Let's Encrypt)"
+DOMAIN=$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]')
+[[ $VERSI =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || gagal "versi harus vX.Y.Z atau vX.Y.Z-rc.N: $VERSI" 64
+[[ $DOMAIN =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] || gagal "domain tidak sah: $DOMAIN (contoh: pos.perusahaan.co.id)" 64
+[[ $EMAIL =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || gagal "surel tidak sah: $EMAIL" 64
+if [ -n "$KODE" ]; then
+  KODE=$(printf '%s' "$KODE" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')
+  [[ $KODE =~ ^SLRG(-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}){4}$ ]] || gagal "kode lisensi tidak sah: bentuknya SLRG-XXXXX-XXXXX-XXXXX-XXXXX" 64
+fi
+if [ "$PULIHKAN" = 1 ]; then
+  [ -n "$S3_BUCKET" ] || gagal "--pulihkan butuh bucket S3 server lama: --s3-endpoint, --s3-bucket, dan --s3-kredensial-file" 64
+  [ -z "$KODE$ORG$PEMILIK$SANDI_FILE" ] ||
+    gagal "--pulihkan tidak memakai --kode, --organisasi, --nama-pemilik, atau --sandi-file: organisasi, pemilik, dan lisensinya datang dari cadangan" 64
+fi
+S3_KEY="" S3_SECRET=""
+[ -z "$S3_CA" ] || [ -n "$S3_BUCKET" ] || gagal "--s3-ca hanya bersama --s3-endpoint, --s3-bucket, dan --s3-kredensial-file" 64
+if [ -n "$S3_ENDPOINT$S3_BUCKET$S3_KRED" ]; then
+  [ -n "$S3_ENDPOINT" ] && [ -n "$S3_BUCKET" ] && [ -r "$S3_KRED" ] || gagal "bucket S3 butuh --s3-endpoint, --s3-bucket, dan --s3-kredensial-file" 64
+  S3_REGION=${S3_REGION:-us-east-1}
+  S3_KEY=$(sed -n 's/^S3_KEY=//p' "$S3_KRED") S3_SECRET=$(sed -n 's/^S3_SECRET=//p' "$S3_KRED")
+  [ -n "$S3_KEY" ] && [ -n "$S3_SECRET" ] || gagal "$S3_KRED harus memuat baris S3_KEY=… dan S3_SECRET=…" 64
+  [ -z "$S3_CA" ] || [ -r "$S3_CA" ] || gagal "--s3-ca $S3_CA tidak terbaca" 64
+elif [ "$TANPA_LUAR" = 0 ] && [ ! -s "$OPT/.env" ]; then
+  interactive || gagal "tanpa bucket S3 cadangan hanya ada di disk server ini; isi --s3-… atau nyatakan --tanpa-cadangan-luar" 64
+  echo "PERINGATAN: tanpa bucket S3, cadangan hanya ada di disk server ini. Bila server hilang, data toko ikut hilang."
+  read -r -p "Ketik LANJUT untuk memasang tanpa cadangan di luar server: " ok
+  [ "$ok" = LANJUT ] || gagal "dibatalkan" 64
+fi
+
+say "1/11 pemeriksaan server"
+[ "$(id -u)" = 0 ] || gagal "jalankan dengan sudo"
+if [ "$PULIHKAN" = 1 ]; then # before anything changes: the secrets that open the bucket, and a server that holds no database yet
+  [ -s "$SECRETS" ] ||
+    gagal "--pulihkan butuh salinan secrets.json server lama: sudo install -D -m 0600 secrets.json $SECRETS, lalu ulangi. Tanpa berkas itu cadangan di bucket tidak bisa dibuka"
+  grep -q 'CIPHER_S3=[0-9a-f]' "$SECRETS" ||
+    gagal "$SECRETS tidak memuat sandi cipher bucket S3 (CIPHER_S3): bukan salinan dari server yang mencadangkan ke bucket. Pakai secrets.json server itu"
+  [ -e "$STATE/restored" ] || [ -z "$(ls -A "$R/srv/pgdata" 2>/dev/null)" ] ||
+    gagal "/srv/pgdata sudah berisi basis data, dan tidak ada pemulihan yang berjalan: --pulihkan hanya untuk VPS baru. Server ini, juga sesudah pemulihannya selesai, memakai pos-install tanpa --pulihkan"
+fi
+# shellcheck disable=SC1091
+. "$R/etc/os-release"
+[ "${ID:-}-${VERSION_ID:-}" = ubuntu-24.04 ] || gagal "butuh Ubuntu 24.04; server ini ${PRETTY_NAME:-${ID:-tidak dikenal} ${VERSION_ID:-}}"
+arch=$(dpkg --print-architecture)
+want=$(cosign_sha256 "$arch")
+[ -n "$want" ] || gagal "arsitektur $arch tidak didukung (amd64 atau arm64)"
+ram=$(awk '/^MemTotal:/ {print int($2 / 1024)}' "${POS_INSTALL_MEMINFO:-/proc/meminfo}")
+[ "$ram" -ge 3500 ] || gagal "RAM ${ram} MB; butuh minimal 4 GB"
+disk=$(df -BG --output=avail "$R/" | tail -n 1 | tr -dc 0-9)
+[ "$disk" -ge "${POS_INSTALL_MIN_DISK_GB:-40}" ] || gagal "ruang bebas ${disk} GB; butuh minimal ${POS_INSTALL_MIN_DISK_GB:-40} GB"
+for h in "$DOMAIN" "api.$DOMAIN"; do # Let's Encrypt reaches this server by these names: without them HTTPS never comes
+  getent ahostsv4 "$h" >/dev/null || gagal "$h belum menunjuk ke alamat mana pun: buat record A ke IP server ini, tunggu sampai terbaca, lalu ulangi"
+done
+
+say "2/11 paket: Docker, Compose, chrony, ufw, unattended-upgrades"
+installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'; }
+pkgs=$PACKAGES
+# Docker of Ubuntu, unless Docker's own packages are here: apt would remove docker-ce and containerd.io to put docker.io in place
+installed docker-ce || pkgs="docker.io docker-compose-v2 $pkgs"
+missing=$(for p in $pkgs; do installed "$p" || printf '%s ' "$p"; done)
+if [ -n "$missing" ]; then
+  DEBIAN_FRONTEND=noninteractive apt-get update -qq
+  # shellcheck disable=SC2086 # one word per package
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ${missing% }
+fi
+if [ ! -e "$R/etc/docker/daemon.json" ]; then
+  install -d "$R/etc/docker"
+  printf '{"log-driver":"journald","live-restore":true,"no-new-privileges":true}\n' >"$R/etc/docker/daemon.json"
+  systemctl restart docker
+fi
+systemctl enable --now docker chrony unattended-upgrades
+cv=$(docker compose version --short 2>/dev/null) ||
+  gagal "Docker Compose v2 tidak ada: pasang docker-compose-plugin (repositori Docker) atau docker-compose-v2 (Ubuntu), lalu ulangi"
+[ "$(printf '%s\n2.24.0\n' "${cv#v}" | sort -V | head -n 1)" = 2.24.0 ] || gagal "Docker Compose $cv terlalu lama; butuh 2.24 atau lebih baru"
+
+say "3/11 cosign $COSIGN_VERSION (hash dipin)"
+if ! echo "$want  $COSIGN" | "$SHA256SUM" -c - >/dev/null 2>&1; then
+  dl=$(mktemp)
+  curl -fsSL -o "$dl" "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-$arch"
+  echo "$want  $dl" | "$SHA256SUM" -c - >/dev/null || { rm -f "$dl"; gagal "hash cosign tidak cocok; tidak dipasang"; }
+  install -D -m 0755 "$dl" "$COSIGN"
+  rm -f "$dl"
+fi
+
+say "4/11 direktori, kunci publik cosign, dan rahasia"
+install -d -m 0700 "$ETC"
+install -d -m 0755 "$OPT" "$STATE" "$R/var/log/pos" "$SBIN"
+install -d -m 0700 "$R/srv/pgdata" "$R/srv/pgrepo"
+chown 999:999 "$R/srv/pgdata" "$R/srv/pgrepo" # postgres of the db image
+install -d -m 0755 "$ETC/ca" # mounted into db at /run/pos-ca (compose.mandiri.yml): the CA of a private S3 endpoint, when there is one
+if [ -n "$S3_CA" ]; then install -m 0644 "$S3_CA" "$ETC/ca/s3-ca.crt"; elif [ -n "$S3_BUCKET" ]; then rm -f "$ETC/ca/s3-ca.crt"; fi
+if [ -n "${POS_INSTALL_COSIGN_PUB:-}" ]; then install -m 0644 "$POS_INSTALL_COSIGN_PUB" "$ETC/cosign.pub" # make mandiri-test
+else printf '%s\n' "$COSIGN_PUB_PEM" >"$ETC/cosign.pub"; chmod 0644 "$ETC/cosign.pub"; fi
+hex() { openssl rand -hex 24; }
+s3_lines() { printf 'S3_KEY=%s\nS3_SECRET=%s\nCIPHER_S3=%s' "$S3_KEY" "$S3_SECRET" "$1"; } # printf is a builtin: no process shows them
+stored() { sed -n "s/^$1=//p" "$OPT/.env" 2>/dev/null; } # a value of .env, empty before the first run wrote it
+s3_changed=0 # S3 settings replaced on a later run: step 9 renders the secrets again and recreates the db
+umask 0077
+if [ ! -s "$SECRETS" ]; then
+  # new secrets for a database or a repository already there would lock the store out of both (passwords, pepper, cipher)
+  for d in "$R/srv/pgdata" "$R/srv/pgrepo"; do
+    [ -z "$(ls -A "$d")" ] ||
+      gagal "$d sudah berisi data, tetapi $SECRETS tidak ada: kembalikan salinan secrets.json yang Anda simpan ke $SECRETS (0600 root), lalu jalankan pos-install lagi"
+  done
+  S_PGB="CIPHER_LOCAL=$(hex)"
+  [ -z "$S3_BUCKET" ] || S_PGB="$S_PGB"$'\n'"$(s3_lines "$(hex)")"
+  S_DB=$(hex); S_APP=$(hex); S_OWNER=$(hex); S_PLATFORM=$(hex); S_MONITOR=$(hex)
+  S_JWT=$(openssl genpkey -algorithm ed25519); S_INST=$(openssl genpkey -algorithm ed25519)
+  S_PEPPER=$(openssl rand -hex 32); S_ANCHOR=$(openssl rand -hex 32); S_WEB=k1:$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+  # jq reads them from its environment: the arguments of a process are readable by every user of the host (/proc/PID/cmdline)
+  (export S_DB S_APP S_OWNER S_PLATFORM S_MONITOR S_JWT S_INST S_PEPPER S_ANCHOR S_WEB S_PGB
+   jq -n '{db_password: env.S_DB, db_app_password: env.S_APP, db_owner_password: env.S_OWNER, db_platform_password: env.S_PLATFORM,
+     db_monitor_password: env.S_MONITOR, jwt_key: env.S_JWT, installation_key: env.S_INST, pepper: env.S_PEPPER,
+     anchor_key: env.S_ANCHOR, web_session_keys: env.S_WEB, pgbackrest_secrets: env.S_PGB}') >"$SECRETS.new"
+  chmod 0600 "$SECRETS.new"
+  mv "$SECRETS.new" "$SECRETS"
+  echo "rahasia dibuat: $SECRETS (0600 root). Simpan salinannya di luar server ini: tanpa berkas itu cadangan tidak bisa dibuka."
+elif [ -n "$S3_BUCKET" ]; then
+  # a bucket on a later run: its key replaces the stored one. The cipher of the S3 repository stays while its endpoint and bucket stay,
+  # since what lies there was encrypted with it; another bucket gets a new one.
+  S_PGB=$(jq -r .pgbackrest_secrets "$SECRETS")
+  cipher=$(sed -n 's/^CIPHER_S3=//p' <<<"$S_PGB")
+  # kept as well while no .env names a bucket: secrets.json brought back to a new server (--pulihkan), whose bucket that cipher encrypted
+  { [ -z "$(stored POS_S3_BACKUP_BUCKET)" ] || [ "$(stored POS_S3_BACKUP_ENDPOINT) $(stored POS_S3_BACKUP_BUCKET)" = "$S3_ENDPOINT $S3_BUCKET" ]; } &&
+    [ -n "$cipher" ] || cipher=$(hex)
+  new="$(grep -Ev '^(S3_KEY|S3_SECRET|CIPHER_S3)=' <<<"$S_PGB")"$'\n'"$(s3_lines "$cipher")"
+  if [ "$new" = "$S_PGB" ]; then
+    echo "rahasia sudah ada: $SECRETS tidak diubah"
+  else
+    (S_PGB=$new; export S_PGB; jq '.pgbackrest_secrets = env.S_PGB' "$SECRETS") >"$SECRETS.new"
+    chmod 0600 "$SECRETS.new"
+    mv "$SECRETS.new" "$SECRETS"
+    s3_changed=1
+    echo "rahasia S3 untuk bucket $S3_BUCKET disimpan di $SECRETS"
+  fi
+else
+  echo "rahasia sudah ada: $SECRETS tidak diubah"
+fi
+umask 0022
+
+say "5/11 bundel $VERSI dari $REGISTRY, diverifikasi tanda tangannya"
+pin() { # pin NAME TAG: pulls the image, verifies its signature with the key of Slorog, and prints its digest reference
+  docker pull -q "$REGISTRY/$1:$2" >/dev/null || gagal "tidak bisa menarik $REGISTRY/$1:$2: periksa versinya dan koneksi keluar server ini"
+  local digs ref
+  # the digest of REGISTRY/NAME, not the first: with the containerd image store of Docker 29 an image lists one per name it carries
+  digs=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REGISTRY/$1:$2")
+  ref=$(awk -v p="$REGISTRY/$1@" 'index($0, p) == 1 && !n++' <<<"$digs")
+  [ -n "$ref" ] || gagal "digest $REGISTRY/$1:$2 tidak terbaca"
+  "$COSIGN" verify --key "$ETC/cosign.pub" --insecure-ignore-tlog "$ref" >/dev/null 2>&1 ||
+    gagal "tanda tangan $ref tidak sah: berhenti, tidak ada yang dipasang dari image ini"
+  printf '%s' "$ref"
+}
+bundle=$(pin pos-deploy "$VERSI")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cid=$(docker create "$bundle" true)
+docker cp -q "$cid:/bundle/." "$work/"
+docker rm "$cid" >/dev/null
+install -m 0755 "$work"/scripts/pos-* "$work"/backup/pos-* "$SBIN/"
+install -m 0644 "$work/backup/pos-lib.sh" "$SBIN/pos-lib.sh"
+db_image=$(pin pos-postgres "$(cat "$work/backup/VERSION")")
+
+say "6/11 konfigurasi $OPT/.env"
+if [ ! -s "$OPT/.env" ]; then
+  mem=2g; [ "$ram" -lt 7500 ] || mem=3g
+  repos=local; [ -z "$S3_BUCKET" ] || repos=local,s3
+  ca_env=""; [ -z "$S3_CA" ] || ca_env=/run/pos-ca/s3-ca.crt
+  # The images of api and web stay empty: pos-deploy pins them, and a first deploy that fails has no release to go back to.
+  sed -e "s#^POS_REGISTRY=.*#POS_REGISTRY=$(esc "$REGISTRY")#" -e "s#^POS_API_HOST=.*#POS_API_HOST=api.$DOMAIN#" \
+    -e "s#^POS_APP_HOST=.*#POS_APP_HOST=$DOMAIN#" -e "s#^POS_ACME_EMAIL=.*#POS_ACME_EMAIL=$(esc "$EMAIL")#" \
+    -e "s#^POS_DB_IMAGE=.*#POS_DB_IMAGE=$db_image#" -e "s#^POS_API_IMAGE=.*#POS_API_IMAGE=#" -e "s#^POS_WEB_IMAGE=.*#POS_WEB_IMAGE=#" \
+    -e "s#^POS_PGBACKREST_REPOS=.*#POS_PGBACKREST_REPOS=$repos#" \
+    -e "s#^POS_S3_BACKUP_ENDPOINT=.*#POS_S3_BACKUP_ENDPOINT=$(esc "$S3_ENDPOINT")#" \
+    -e "s#^POS_S3_BACKUP_REGION=.*#POS_S3_BACKUP_REGION=$(esc "$S3_REGION")#" \
+    -e "s#^POS_S3_BACKUP_BUCKET=.*#POS_S3_BACKUP_BUCKET=$(esc "$S3_BUCKET")#" -e "s#^POS_DB_MEM=.*#POS_DB_MEM=$mem#" \
+    -e "s#^POS_PGBACKREST_CA_FILE=.*#POS_PGBACKREST_CA_FILE=$ca_env#" "$work/mandiri/env.example" | grep -v '^#' >"$OPT/.env.new"
+  [ -z "$ENV_EXTRA" ] || cat "$ENV_EXTRA" >>"$OPT/.env.new"
+  chmod 0600 "$OPT/.env.new"
+  mv "$OPT/.env.new" "$OPT/.env"
+elif [ -n "$S3_BUCKET" ]; then
+  ca_env=""; [ -z "$S3_CA" ] || ca_env=/run/pos-ca/s3-ca.crt
+  sed -e "s#^POS_PGBACKREST_REPOS=.*#POS_PGBACKREST_REPOS=local,s3#" \
+    -e "s#^POS_S3_BACKUP_ENDPOINT=.*#POS_S3_BACKUP_ENDPOINT=$(esc "$S3_ENDPOINT")#" \
+    -e "s#^POS_S3_BACKUP_REGION=.*#POS_S3_BACKUP_REGION=$(esc "$S3_REGION")#" \
+    -e "s#^POS_S3_BACKUP_BUCKET=.*#POS_S3_BACKUP_BUCKET=$(esc "$S3_BUCKET")#" \
+    -e "s#^POS_PGBACKREST_CA_FILE=.*#POS_PGBACKREST_CA_FILE=$ca_env#" "$OPT/.env" >"$OPT/.env.new"
+  if cmp -s "$OPT/.env" "$OPT/.env.new"; then
+    rm -f "$OPT/.env.new"
+    echo ".env sudah ada: tidak diubah"
+  else
+    chmod 0600 "$OPT/.env.new"
+    mv "$OPT/.env.new" "$OPT/.env"
+    s3_changed=1
+    echo ".env: cadangan juga ke bucket S3 $S3_BUCKET"
+  fi
+else
+  echo ".env sudah ada: tidak diubah"
+fi
+
+say "7/11 firewall (ufw): masuk hanya SSH, HTTP, dan HTTPS"
+ssh_ports=$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2}' || true)
+ufw default deny incoming
+ufw default allow outgoing
+for p in ${ssh_ports:-22}; do ufw allow "$p/tcp"; done # the port sshd listens on, so that enabling ufw never locks the IT team out
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw --force enable
+
+POS_HOME=$OPT here=$SBIN POS_RESTORED=$STATE/restored
+export POS_HOME POS_RESTORED # where pos-deploy, pos-smoke and pos-restore-check find them (the same paths on a server)
+# shellcheck source=../backup/pos-lib.sh
+. "$SBIN/pos-lib.sh"
+now() { date -u +%FT%TZ; }
+lic() { dc --profile ops run --rm -T lisensi license "$@" </dev/null; }
+deploy() {
+  "$SBIN/pos-deploy" "$VERSI" ||
+    gagal "pos-deploy $VERSI gagal: baca /var/log/pos/pos-deploy-*.log (HTTPS butuh record A kedua nama dan port 80/443 terbuka), lalu jalankan perintah pos-install yang sama lagi"
+}
+bucket=$(stored POS_S3_BACKUP_BUCKET)
+s3_idx=$(stored POS_PGBACKREST_REPOS | awk -F, '{for (i = 1; i <= NF; i++) if ($i == "s3") print i}')
+# s3_run NAME COMMAND: COMMAND (bash) in the throw-away container NAME of the db image, with the S3 repository of .env, its CA and the
+# secrets pos-secrets wrote, while no db runs: the look into the bucket and the restore from it. A container a stopped run left behind
+# is removed first, so that two restores never fill one PGDATA. The default network: nothing blocks the resolver there before step 11
+# enables pos-imds-block. POS_RESTORE_NETWORK, one that exists already, instead (make mandiri-test: the network of its MinIO).
+s3_run() {
+  grep -E '^POS_(PGBACKREST_REPOS|S3_BACKUP_ENDPOINT|S3_BACKUP_REGION|S3_BACKUP_BUCKET|PGBACKREST_CA_FILE)=' "$OPT/.env" >"$work/s3.env"
+  docker rm -f "$1" >/dev/null 2>&1 || true
+  docker run --rm --name "$1" ${POS_RESTORE_NETWORK:+--network "$POS_RESTORE_NETWORK"} --user root --env-file "$work/s3.env" \
+    -v "$R/srv/pgdata:/var/lib/postgresql" -v "$R/srv/pgrepo:/var/lib/pgbackrest" -v "$ETC/ca:/run/pos-ca:ro" -v "$POS_SECRETS_DIR/pgbackrest_secrets:/run/secrets/pgbackrest_secrets:ro" \
+    --entrypoint bash "$db_image" -c "pos-db-entrypoint --render-only && $2"
+}
+# s3_state: "CODE|SEGMENT", the status of the stanza in the bucket (0 backups to restore; 1 nothing there; 2 or 3 a stanza without
+# one; 99 or nothing: not read, why in s3_why) and the newest WAL segment its archive holds
+s3_state() {
+  local info
+  info=$(s3_run pos-s3-info "gosu postgres pgbackrest --stanza=$POS_STANZA --repo=$s3_idx --output=json info" 2>"$work/s3.err") || true
+  printf '%s|%s' "$(jq -r '.[0].status.code // empty' <<<"$info" 2>/dev/null || true)" "$(jq -r '.[0].archive[-1].max // empty' <<<"$info" 2>/dev/null || true)"
+}
+s3_why() { tail -n 5 "$work/s3.err" >&2; } # what the look into the bucket said on stderr, before the refusal that names it
+# finish FULL...: the timers first (a repository that fails below still gets its scheduled backups and the hourly check that reports
+# it), then the command FULL, the check of the backups, and what the owner needs to know
+finish() {
+  systemctl daemon-reload
+  systemctl enable pos-secrets.service
+  systemctl enable --now pos-backup-full.timer pos-backup-diff.timer pos-backup-check.timer pos-maintenance.timer pos-imds-block.service
+  "$@"
+  "$SBIN/pos-backup-check" || gagal "pemeriksaan cadangan gagal: lihat keluaran di atas"
+  printf '\nSELESAI. Slorog Mandiri %s berjalan.\n' "$VERSI"
+  if [ "$PULIHKAN" = 1 ]; then printf '  Back-office : https://%s (akun dan kata sandi seperti sebelum pemulihan)\n' "$DOMAIN"
+  else printf '  Back-office : https://%s (masuk dengan %s)\n' "$DOMAIN" "$EMAIL"; fi
+  printf '  API kasir   : https://api.%s\n' "$DOMAIN"
+  printf '  Lisensi     : %s\n' "$(dc_line --profile ops run --rm -T lisensi license status)"
+  printf '  Pembaruan   : sudo pos-deploy vX.Y.Z (versi baru tampil di Pengaturan > Lisensi)\n'
+  printf '  Diagnosis   : sudo pos-diag\n'
+  printf '  Simpan %s di luar server ini: tanpa berkas itu cadangan tidak bisa dibuka.\n' "/etc/pos/secrets.json"
+  grep -Eq '^POS_PGBACKREST_REPOS=.*s3' "$OPT/.env" || # what the db runs with
+    printf 'PERINGATAN: cadangan hanya ada di disk server ini. Bila server hilang, data toko ikut hilang. Tambahkan bucket S3 sebelum toko dipakai: jalankan pos-install lagi dengan --s3-endpoint, --s3-bucket, dan --s3-kredensial-file.\n'
+}
+
+if [ "$PULIHKAN" = 1 ]; then
+  # The milestones of the restore in the marker (mark and mark_add of pos-lib.sh, as pos-bootstrap --restore writes them): restoring=
+  # and archive= (the newest WAL segment of the bucket) as pgBackRest begins, restored= once it is done, short= (a replay that ended
+  # before archive=) or replayed= (the segment the replay reached), complete= (stanza and local full), and declared= (pos-deploy).
+  say "8/11 pemulihan dari bucket S3 $bucket"
+  "$SBIN/pos-secrets"
+  if [[ "$({ grep -E '^(restoring|restored|short)=' "$RESTORED" 2>/dev/null || true; } | tail -1)" == short=* ]] && [ -z "${POS_ACCEPT_SHORT_REPLAY:-}" ]; then
+    # The replay of the run before ended early: the copy here is thrown away, and the restore begins again (the bucket holds the rest).
+    # POS_ACCEPT_SHORT_REPLAY (support, after two replays ended at one segment) keeps it.
+    echo "pemutaran ulang WAL sebelumnya berhenti di segmen $(mark short), sebelum akhir arsip bucket ($(mark archive)): salinan itu dibuang, pemulihan diulang"
+    dc down --remove-orphans
+    find "$R/srv/pgdata" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    { grep -E '^(archive|short)=' "$RESTORED"; echo "restoring=$(now)"; } >"$RESTORED.new"
+    mv -f "$RESTORED.new" "$RESTORED"
+  fi
+  if [ -n "$(mark restored)" ]; then
+    echo "pemulihan dari bucket sudah selesai pada $(mark restored): dilanjutkan"
+  else
+    if [ -z "$(mark restoring)" ]; then
+      IFS='|' read -r code archive <<<"$(s3_state)"
+      case "$code" in
+        0) [[ "$archive" =~ ^[0-9A-F]{24}$ ]] || gagal "arsip WAL bucket $bucket tidak terbaca ($archive). Tidak ada yang diubah" ;;
+        1 | 2 | 3) gagal "bucket $bucket tidak memuat cadangan Slorog Mandiri yang bisa dipulihkan (status pgbackrest $code): periksa endpoint dan nama bucket. Tidak ada yang diubah" ;;
+        *) s3_why; gagal "bucket $bucket tidak dapat diperiksa (status pgbackrest ${code:-tanpa jawaban}): periksa endpoint, region, kunci, dan CA-nya; $SECRETS harus milik server yang mencadangkan ke bucket ini. Tidak ada yang diubah" ;;
+      esac
+      printf 'restoring=%s\narchive=%s\n' "$(now)" "$archive" >"$RESTORED"
+    elif [ -n "$(ls -A "$R/srv/pgdata")" ]; then
+      echo "pemulihan dilanjutkan (dimulai $(mark restoring), terhenti): pgBackRest --delta memakai berkas yang sudah ada"
+    fi
+    # along the timeline of the newest WAL of the bucket as the restore began: a restore again after a short replay must not follow the
+    # timeline that short copy promoted to and archived
+    s3_run pos-pulihkan "gosu postgres pgbackrest --stanza=$POS_STANZA --repo=$s3_idx --delta --process-max=2 --target-timeline=$((16#$(mark archive | cut -c1-8))) restore" ||
+      gagal "pemulihan dari bucket terhenti (pesan pgBackRest di atas): perbaiki sebabnya, lalu jalankan perintah yang sama lagi; pgBackRest melanjutkan dari berkas yang sudah ada"
+    mark_add restored "$(now)"
+  fi
+
+  say "9/11 tumpukan $VERSI dengan Caddy tertutup, akhir pemutaran ulang WAL, stanza, dan backup penuh lokal"
+  # pos-deploy under the marker keeps Caddy closed, waits for the end of the replay, and declares the restore once (ops.restores)
+  [ -n "$(mark replayed)" ] || deploy
+  if [ -z "$(mark replayed)" ]; then
+    # PostgreSQL ends a recovery at the first WAL its restore_command does not give, whether the archive ended or the bucket failed for
+    # a moment: a replay that stopped before the newest segment of the bucket ends early, and serving it loses what came after
+    end=$(replay_end) max=$(mark archive | cut -c9-24)
+    [[ "$end" =~ ^[0-9A-F]{16}$ ]] || gagal "akhir pemutaran ulang WAL tidak terbaca ($end): jalankan perintah yang sama lagi. Caddy tetap tertutup"
+    if [[ "$end" < "$max" ]] && [ -z "${POS_ACCEPT_SHORT_REPLAY:-}" ]; then
+      twice=0; [ "$(mark short)" != "$end" ] || twice=1
+      mark_add short "$end"
+      [ "$twice" = 0 ] || gagal "pemutaran ulang WAL berhenti di segmen $end untuk kedua kalinya, padahal bucket memuat WAL sampai $max: WAL sesudahnya hilang atau rusak di bucket. Caddy tetap tertutup. Jangan diulang; kirim keluaran ini ke dukungan Slorog"
+      gagal "pemutaran ulang WAL berhenti terlalu awal, di segmen $end, padahal bucket memuat WAL sampai $max (biasanya galat S3 sesaat). Caddy tetap tertutup. Jalankan perintah yang sama lagi: salinan ini dibuang dan pemulihan diulang"
+    fi
+    mark_add replayed "$end"
+  fi
+  if [ -z "$(mark complete)" ]; then
+    # the stanza of the new local repository (the one of the bucket stays) and its first full; the bucket gets a full of the new
+    # timeline only once the data were checked, so that its chain from before the loss stays whole until then (retention 2)
+    pgb stanza-create >/dev/null
+    pgb --archive-timeout=300 check >/dev/null || gagal "pgbackrest check gagal: lihat sudo docker logs $POS_DB_CONTAINER"
+    "$SBIN/pos-backup" full local || gagal "backup penuh lokal gagal: lihat sudo journalctl -t pos-backup, lalu jalankan perintah yang sama lagi"
+    mark_add complete "$(now)"
+  fi
+
+  say "10/11 pemeriksaan data hasil pemulihan sebelum kasir tersambung lagi"
+  interactive || gagal "langkah ini bertanya di terminal (umur data dan gerbang sesi kasir): jalankan perintah yang sama lagi dari terminal, tanpa --ya. Caddy tetap tertutup; kasir berjualan luring"
+  "$SBIN/pos-restore-check" </dev/null || gagal "pemeriksaan data hasil pemulihan GAGAL (di atas): Caddy tetap tertutup. Kirim keluaran ini ke dukungan Slorog"
+  "$SBIN/pos-smoke" </dev/null || gagal "pos-smoke GAGAL (di atas): Caddy tetap tertutup. Perbaiki sebabnya, lalu jalankan perintah yang sama lagi"
+  row=$(mark declared)
+  [[ "$row" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] ||
+    gagal "pemulihan belum dideklarasikan (penanda $RESTORED tanpa declared=): jalankan perintah yang sama lagi. Caddy tetap tertutup"
+  info=$(psql_pg -d pos -c "SELECT floor(extract(epoch FROM now() - restore_point) / 3600)::bigint || CASE WHEN rebind_at IS NULL THEN '|t|' ELSE '|f|' END ||
+    to_char(restore_point AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') || '|' || source FROM ops.restores WHERE id = '$row'") && [ -n "$info" ] ||
+    gagal "baris pemulihan $row tidak terbaca di ops.restores: jalankan perintah yang sama lagi. Caddy tetap tertutup"
+  IFS='|' read -r hours closed point source <<<"$info"
+  # data a day old or more: the old server stopped that long, or the bucket is the wrong one; only the owner knows which
+  if ! [[ "$hours" =~ ^[0-9]+$ ]] || [ "$hours" -ge 24 ]; then
+    echo "Titik pemulihan data ini: $point UTC, $hours jam lalu. Benar bila server lama memang berhenti selama itu; bila tidak, bucket-nya salah."
+    flush_input
+    read -r -p "Ketik BUKA untuk membuka layanan dengan data ini: " a || a=""
+    [ "$a" = BUKA ] || gagal "dibatalkan: Caddy tetap tertutup"
+  fi
+  # The gate of the sessions of the tills from before the restore (rencana tahap 4, penyesuaian 2): opened with Caddy only for the row
+  # pos-deploy declared, once the replay reached the end of the archive, no other gate is closed, and the shop owner answers that
+  # nothing a shop alone can repeat happened since the restore point. Otherwise Caddy alone, and the owner redoes it, then --rebind.
+  gate=0 why=""
+  if [ "$closed" = t ]; then
+    others=$(psql_pg -d pos -c "SELECT count(*) FROM ops.restores WHERE source <> 'auto' AND rebind_at IS NULL AND id <> '$row'") || others="?"
+    if [ "$source" != pos-deploy ]; then why="pemulihan ini dideklarasikan $source, bukan pos-deploy"
+    elif [[ "$(mark replayed)" < "$(mark archive | cut -c9-24)" ]]; then why="pemutaran ulang WAL tidak sampai akhir arsip bucket"
+    elif [ "$others" != 0 ]; then why="gerbang pemulihan lain masih tertutup"
+    else
+      echo "Sejak $point UTC (titik pemulihan), apakah ada perangkat kasir dicabut atau dipensiunkan, PIN direset atau diubah, pengguna dinonaktifkan atau diaktifkan, atau peran pengguna diubah?"
+      flush_input
+      read -r -p "Ketik TIDAK ADA bila tidak satu pun (layanan dan sesi kasir lama dibuka); jawaban lain membuka layanan saja: " a || a=""
+      if [ "$a" = "TIDAK ADA" ]; then gate=1; else why="ada perubahan sejak titik pemulihan yang harus diulang pemilik toko"; fi
+    fi
+  fi
+
+  say "11/11 layanan dibuka (Caddy)$([ "$gate" = 0 ] || echo ' bersama gerbang sesi kasir'), lisensi, timer, dan backup penuh ke bucket"
+  if ! dc up -d --wait --wait-timeout 300 caddy; then
+    dc rm -sf caddy || true
+    gagal "Caddy tidak menyala sehat (pesan docker compose di atas): dihentikan lagi, penanda tetap. Jalankan perintah yang sama lagi"
+  fi
+  if [ "$gate" = 1 ] && ! psql_pg -d pos -c "UPDATE ops.restores SET rebind_at = now() WHERE id = '$row' AND rebind_at IS NULL" >/dev/null; then
+    gate=0 why="gerbang tidak dapat dibuka (ops.restores tidak tertulis)"
+  fi
+  rm -f "$RESTORED"
+  echo "LAYANAN TERBUKA: kasir dan back-office menjangkau server lagi."
+  if [ "$gate" = 1 ]; then
+    echo "GERBANG DIBUKA: kasir dari sebelum pemulihan tersambung lagi pada sinkronisasi berikutnya dan mengirim ulang penjualan yang hilang."
+  elif [ "$closed" = t ]; then
+    echo "GERBANG SESI KASIR TETAP TERTUTUP: $why. Kasir dari sebelum pemulihan berjualan luring dan ditahan sampai gerbang dibuka; jangan pasangkan ulang. Pemilik toko mengulang perubahan itu di back-office, lalu: sudo pos-restore-check --rebind"
+  fi
+  # the lease again for the installation key of secrets.json: the issuer accepts the lease chain of one restore in 48 hours
+  if out=$(lic check 2>&1); then
+    printf '%s\n' "$out"
+  else
+    printf '%s\n' "$out" >&2
+    echo "PERINGATAN: lisensi belum diperbarui (pesan di atas). Kirim pesannya ke dukungan Slorog; pemulihan kedua dalam 48 jam butuh reset lisensi dari Slorog" >&2
+  fi
+  # the first full of the new timeline to the bucket, now that the restored data were accepted (the local one came in step 9)
+  # shellcheck disable=SC2329 # called by finish
+  bucket_full() { "$SBIN/pos-backup" full s3 || gagal "backup penuh ke bucket gagal (layanan sudah terbuka): lihat sudo journalctl -t pos-backup, lalu sudo pos-backup full s3"; }
+  finish bucket_full
+  exit 0
+fi
+
+say "8/11 tumpukan $VERSI: image terverifikasi, migrasi, HTTPS, pemeriksaan (pos-deploy)"
+if [ -n "$s3_idx" ] && [ -z "$(find "$R/srv/pgdata" -mindepth 3 -maxdepth 3 -name PG_VERSION -print -quit)" ]; then
+  # Before the first database (PGDATA = /srv/pgdata/<major>/docker): a bucket that holds the backups of a server makes this a restore.
+  # A new install there would serve an empty database behind Caddy, signing every till out (A-239), and mix two servers in one stanza.
+  "$SBIN/pos-secrets"
+  IFS='|' read -r code _ <<<"$(s3_state)"
+  case "$code" in
+    1) ;; # an empty bucket
+    0) gagal "bucket $bucket memuat cadangan server Slorog Mandiri: ini pemulihan, bukan pemasangan baru. Jalankan pos-install --pulihkan dengan secrets.json server itu, atau pakai bucket kosong untuk server baru. Tidak ada yang dinyalakan" ;;
+    2 | 3) gagal "bucket $bucket memuat stanza $POS_STANZA tanpa cadangan yang bisa dipulihkan (status pgbackrest $code): kosongkan bucket itu atau pakai bucket lain, lalu ulangi. Tidak ada yang dinyalakan" ;;
+    *) s3_why; gagal "bucket $bucket tidak dapat diperiksa (status pgbackrest ${code:-tanpa jawaban}): periksa endpoint, region, kunci, dan CA-nya. Bucket yang memuat cadangan server lain juga tidak terbaca dengan rahasia server ini: memulihkan server itu butuh pos-install --pulihkan dengan secrets.json-nya. Tidak ada yang dinyalakan" ;;
+  esac
+fi
+if [ "$(sed -n 's/^VERSION=//p' "$STATE/releases/current.env" 2>/dev/null)" = "$VERSI" ]; then
+  echo "sudah berjalan: $VERSI"
+else
+  deploy
+fi
+
+say "9/11 cadangan pgBackRest: stanza dan pemeriksaan"
+if [ "$s3_changed" = 1 ]; then
+  # new S3 settings on a later run: the secret files again, then a db that renders its pgbackrest.conf from them at start
+  "$SBIN/pos-secrets"
+  dc up -d --wait --wait-timeout 300 --force-recreate db
+fi
+pgb stanza-create >/dev/null
+# the archiver retries the segments it could not push before the stanza existed, up to a minute apart
+pgb --archive-timeout=300 check >/dev/null || gagal "pgbackrest check gagal: lihat sudo docker logs $POS_DB_CONTAINER"
+
+say "10/11 organisasi dan akun pemilik"
+# done once the owner exists, not the tenant: bootstrap-tenant writes the tenant first, and a password it refuses leaves that tenant
+# without an owner. Run again, the tenant keeps its slug and name (selfhosted mode refuses a second one) and gets its owner.
+users=$(psql_pg -d pos -c "SELECT count(*) FROM identity.users")
+if [ "$users" = 0 ]; then
+  tenant=$(psql_pg -d pos -c "SELECT slug, name FROM platform.tenants LIMIT 1")
+  if [ -n "$tenant" ]; then
+    slug=${tenant%%|*} ORG=${tenant#*|}
+    echo "organisasi $ORG sudah ada tanpa pemilik: pemiliknya dibuat sekarang"
+  else
+    ask ORG --organisasi "Nama organisasi"
+    # the slug of platform.tenants: 3 to 40 of a-z, 0-9 and "-", a letter or digit at both ends
+    slug=$(printf '%s' "$ORG" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-40 | sed -E 's/-+$//')
+    [ -n "$slug" ] || slug=toko
+    [ "${#slug}" -ge 3 ] || slug=$slug-pos
+  fi
+  ask PEMILIK --nama-pemilik "Nama pemilik"
+  password() { # the password of the owner: the first line of --sandi-file, or typed twice on a terminal
+    if [ -n "$SANDI_FILE" ]; then head -n 1 "$SANDI_FILE"; return; fi
+    interactive || gagal "--sandi-file belum diisi" 64
+    local a b
+    read -r -s -p "Kata sandi pemilik: " a; echo >&2
+    read -r -s -p "Ulangi kata sandi: " b; echo >&2
+    [ "$a" = "$b" ] || gagal "kedua kata sandi tidak sama" 64
+    printf '%s\n' "$a"
+  }
+  password | dc --profile ops run --rm -T admin admin bootstrap-tenant --slug "$slug" --name "$ORG" --owner-name "$PEMILIK" \
+    --owner-email "$EMAIL" --password-file /dev/stdin >/dev/null ||
+    gagal "pemilik organisasi $ORG tidak dibuat: baca pesan di atas, lalu jalankan pos-install lagi"
+  echo "pemilik organisasi $ORG dibuat; masuk dengan $EMAIL"
+else
+  echo "organisasi sudah ada: tidak dibuat lagi"
+fi
+
+say "11/11 lisensi, cadangan penuh pertama, dan timer"
+# read whole, then matched: grep -q on the pipe would leave lisensi writing into a closed pipe, and pipefail would read that as inactive
+status=$(lic status 2>/dev/null || true)
+if grep -Eqx 'state (active|ending|grace)' <<<"$status"; then
+  echo "lisensi sudah aktif"
+else
+  ask KODE --kode "Kode lisensi (SLRG-XXXXX-XXXXX-XXXXX-XXXXX)"
+  if ! out=$(lic check --code "$KODE" 2>&1); then
+    printf '%s\n' "$out" >&2
+    case "$out" in
+      *license_unknown*) gagal "kode lisensi tidak dikenal server lisensi Slorog: periksa kodenya, lalu jalankan pos-install lagi" ;;
+      *unreachable*) gagal "server lisensi Slorog tidak terjangkau: buka koneksi keluar HTTPS server ini ke api.slorog.id, lalu ulangi" ;;
+      *) gagal "aktivasi lisensi gagal: kirim pesan di atas ke dukungan Slorog" ;;
+    esac
+  fi
+  printf '%s\n' "$out"
+fi
+# a full backup in every repository: pos-backup-check wants one in each, and a bucket added on a later run starts empty
+missing_full() {
+  local info nrepo nfull
+  info=$(pgb info --output=json)
+  nrepo=$(repo_names | wc -l)
+  nfull=$(jq '[.[].backup[]? | select(.type == "full") | .database["repo-key"]] | unique | length' <<<"$info")
+  if [ "$nfull" -ge "$nrepo" ]; then
+    echo "cadangan penuh sudah ada di setiap repo"
+  else
+    "$SBIN/pos-backup" full || gagal "cadangan penuh gagal: lihat sudo journalctl -t pos-backup"
+  fi
+}
+finish missing_full
