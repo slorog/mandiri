@@ -9,6 +9,8 @@ Panduan ini untuk tim IT yang biasa memakai Linux lewat SSH. Pemasangan memakan 
 3. Buat dua record A ke IP server, misalnya:
    - `pos.perusahaan.co.id`: back-office;
    - `api.pos.perusahaan.co.id`: kasir.
+
+   Bila DNS Anda di Cloudflare, pilih **DNS only** (awan abu-abu) untuk kedua record. Pemasang mengurus HTTPS sendiri.
 4. Tunggu sampai keduanya terbaca dari server:
 
    ```
@@ -38,7 +40,7 @@ Tanpa bucket, cadangan hanya ada di disk server. Bila server hilang, data toko i
 
 ## 3. Unduh pemasang dan siapkan kode lisensi
 
-Unduh `pos-install` menurut [README](../README.md#mengunduh-pemasang). Kode lisensi berbentuk `SLRG-XXXXX-XXXXX-XXXXX-XXXXX` dikirim Slorog bersama tautan aplikasi kasir.
+Unduh `pos-install` menurut [README](../README.md#mengunduh-pemasang). Kode lisensi berbentuk `SLRG-XXXXX-XXXXX-XXXXX-XXXXX` dikirim Slorog. APK kasir diunduh menurut [README](../README.md#aplikasi-kasir).
 
 ## 4. Jalankan pemasang
 
@@ -46,14 +48,14 @@ Jalankan di dalam `tmux` supaya pemasangan tidak terputus bila SSH putus:
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.28 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.29 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Nama Usaha" --nama-pemilik "Nama Pemilik" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket nama-bucket \
      --s3-kredensial-file /root/s3-kredensial
 ```
 
 - `--email` adalah akun pemilik di back-office dan alamat untuk Let's Encrypt.
-- Pemasang meminta kata sandi pemilik dua kali di terminal.
+- Pemasang meminta kata sandi pemilik dua kali di terminal. Simpan di pengelola sandi: back-office memintanya lagi untuk tindakan penting, misalnya membuat QR kasir.
 - Endpoint dengan CA sendiri: tambahkan `--s3-ca /root/s3-ca.crt`.
 - Tanpa bucket: ganti keempat opsi `--s3-…` dengan `--tanpa-cadangan-luar`.
 
@@ -61,7 +63,7 @@ Bila pemasang berhenti dengan pesan GAGAL, baca pesannya, perbaiki sebabnya, lal
 
 ## 5. Sesudah selesai
 
-Pemasang mencetak `SELESAI` beserta alamat back-office dan keadaan lisensi.
+Pemasang mencetak keadaan lisensi, lalu `SELESAI` beserta alamat back-office.
 
 1. **Simpan `secrets.json` di luar server.** Tanpa berkas itu cadangan tidak bisa dibuka, juga oleh Slorog. Di server:
 
@@ -78,5 +80,7 @@ Pemasang mencetak `SELESAI` beserta alamat back-office dan keadaan lisensi.
 
    Simpan `slorog-secrets.json` di pengelola sandi atau penyimpanan terenkripsi, tidak di bucket cadangan.
 2. **Masuk back-office** di `https://pos.perusahaan.co.id` dengan surel dan kata sandi pemilik.
-3. **Pasang kasir.** Pasang aplikasi kasir Slorog di HP Android dari tautan yang dikirim Slorog. Di back-office buka Tim dan perangkat › Perangkat › **Pasangkan perangkat** untuk menampilkan QR aktivasi. Di aplikasi pilih **Pindai QR aktivasi**.
-4. **Periksa lisensi** di Pengaturan › Lisensi: keadaan, tanggal berakhir, jumlah outlet, dan versi terbaru.
+3. **Tambahkan kasir dan produk.** Kasir masuk ke aplikasi dengan PIN. Di Tim dan perangkat › Staf › **Tambah staf**, isi nama, peran Kasir, outlet, dan PIN kasir 6–12 digit tanpa urutan atau angka berulang. Lalu di Katalog › Produk › **Tambah produk**, tambahkan setidaknya satu produk.
+4. **Pasang kasir.** Pasang APK menurut [README](../README.md#aplikasi-kasir). Di back-office buka Tim dan perangkat › Perangkat, buka **Aktifkan kasir dengan QR dari back-office**, pilih outlet, lalu **Buat kode pasangan**. Back-office meminta kata sandi Anda lagi. Di aplikasi pilih **Pindai QR aktivasi** dan arahkan kameranya ke QR itu. Jangan pilih **Pasangkan dengan kode di layar**: cara itu untuk toko yang memakai server Slorog.
+5. **Jual satu transaksi.** Di HP pilih kasir, ketik PIN-nya, buka shift, lalu jual. Penjualan tampil di Dasbor back-office begitu HP tersinkron.
+6. **Periksa lisensi** di Pengaturan › Lisensi: keadaan, tanggal berakhir, jumlah outlet, dan versi terbaru.

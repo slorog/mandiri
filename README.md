@@ -2,7 +2,7 @@
 
 Slorog Mandiri adalah POS kasir Slorog yang berjalan di server Anda sendiri. Back-office dibuka di peramban, kasir berjalan di HP Android dan tetap menjual saat internet putus. Data toko disimpan di server Anda dan tidak dikirim ke Slorog.
 
-Versi: v0.1.0-rc.28
+Versi: v0.1.0-rc.29
 
 ## Syarat server
 
@@ -27,13 +27,31 @@ Ketentuan pemakaian ada di perjanjian lisensi yang Anda tanda tangani. Berkas di
 Di server, sebagai pengguna dengan sudo:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.28/pos-install
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.28/SHA256SUMS
-sha256sum -c SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.29/pos-install
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.29/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
 chmod +x pos-install
 ```
 
 `sha256sum -c` harus mencetak `pos-install: OK`. Pemasang memeriksa tanda tangan setiap image dengan kunci publik Slorog sebelum memasangnya.
+
+## Aplikasi kasir
+
+Kasir Slorog berjalan di HP atau tablet Android 7 ke atas. APK untuk versi ini ada di halaman rilisnya:
+
+https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.29/slorog-kasir-v0.1.0-rc.29.apk
+
+Untuk memeriksanya di laptop, unduh APK dan `SHA256SUMS` ke satu folder:
+
+```
+curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.29/slorog-kasir-v0.1.0-rc.29.apk
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.29/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
+Di Mac pakai `shasum -a 256 -c --ignore-missing SHA256SUMS`. Hasilnya harus `slorog-kasir-v0.1.0-rc.29.apk: OK`.
+
+Untuk memasang, salin APK ke HP lewat kabel USB, Google Drive, atau pesan ke diri sendiri. Buka berkasnya di HP, izinkan "Instal aplikasi tidak dikenal", lalu pilih Instal. Bila Play Protect memperingatkan, pilih Detail lalu "Tetap instal". Versi baru dipasang di atas yang lama dan data di HP tetap ada.
 
 ## Panduan
 
