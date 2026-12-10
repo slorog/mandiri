@@ -48,7 +48,7 @@ Jalankan di dalam `tmux` supaya pemasangan tidak terputus bila SSH putus:
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.33 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.34 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Nama Usaha" --nama-pemilik "Nama Pemilik" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket nama-bucket \
      --s3-kredensial-file /root/s3-kredensial
