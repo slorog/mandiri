@@ -24,11 +24,12 @@
 
 Slorog Mandiri adalah edisi Slorog yang Anda pasang di server sendiri. Back-office dibuka di peramban. Kasir berjalan di HP atau tablet Android dan tetap menjual saat internet putus. Data toko disimpan di server Anda dan tidak dikirim ke Slorog.
 
-Repo ini memuat pemasang `pos-install`, panduan untuk tim IT, dan kunci publik untuk memeriksa image. Aplikasi kasir ada di [halaman rilis](https://github.com/slorog/mandiri/releases). Versi pada halaman ini: **v0.1.0-rc.31**.
+Repo ini memuat pemasang `pos-install`, panduan untuk tim IT, dan kunci publik untuk memeriksa image. Aplikasi kasir ada di [halaman rilis](https://github.com/slorog/mandiri/releases). Versi pada halaman ini: **v0.1.0-rc.33**.
 
 ## Sekilas
 
-- **Tetap menjual saat internet putus.** Penjualan tersimpan di HP kasir dan terkirim ke server begitu tersambung lagi.
+- **Tetap menjual saat internet putus.** Sampai 7 hari tanpa internet, penjualan tersimpan di HP kasir dan terkirim ke server begitu tersambung lagi. Dalam uji kami, 450 penjualan luring sepanjang 72 jam (jam perangkat dipercepat) tercatat tepat 450 di server, walau antreannya dikirim ulang tiga kali.
+- **Harga dan pajak tepat.** Kasir dan server memakai mesin harga yang sama untuk PPN, PBJT, biaya layanan, dan pembulatan, jadi angka di struk sama dengan angka di laporan.
 - **Data tetap di server Anda.** Penjualan, produk, pelanggan, dan akun tidak pernah dikirim ke Slorog. Server hanya mengirim data lisensi, dan aplikasi kasir hanya mengirim laporan crash tanpa data pribadi.
 - **Satu perintah untuk memasang.** `pos-install` menyiapkan Docker, HTTPS dari Let's Encrypt, firewall, dan cadangan. Tanda tangan setiap image diperiksa sebelum dipasang.
 - **Cadangan terenkripsi.** Cadangan penuh mingguan, diferensial harian, dan WAL terus-menerus. Semuanya dienkripsi AES-256 sebelum dikirim ke bucket S3 milik Anda.
@@ -40,18 +41,20 @@ Repo ini memuat pemasang `pos-install`, panduan untuk tim IT, dan kunci publik u
 
 - Jual dari katalog, atau pindai barcode dengan kamera, pemindai USB, atau pemindai Bluetooth.
 - Pesanan tertahan, diskon, dan pembatalan dengan persetujuan atasan.
-- Struk di printer termal 58 mm, serta tiket dapur dan bar untuk kafe dan warung.
-- Setiap kasir masuk dengan PIN sendiri. Shift dan kas laci tercatat per kasir.
+- Bayar tunai, QRIS cetak milik toko, transfer bank, atau kartu debit/kredit, dengan nomor referensi untuk yang nontunai.
+- Struk di printer termal Bluetooth 58 mm, serta tiket dapur dan bar untuk kafe dan warung.
+- Setiap kasir masuk dengan PIN sendiri, dan setiap penjualan mencatat kasirnya. Kas laci dihitung per shift: saat tutup shift, kasir menghitung uang di laci tanpa melihat angka perkiraan.
 
 **Back-office di peramban**
 
 - Dasbor omzet per metode bayar, beserta hal yang perlu perhatian hari ini.
 - Katalog dengan varian, SKU, dan barcode, serta impor CSV.
 - Stok: penerimaan barang, stok keluar, opname, dan kartu stok.
-- Shift dan kas laci: kas masuk, kas keluar dengan batas persetujuan, dan selisih.
-- Laporan penjualan per hari dan per metode bayar, bisa diunduh sebagai CSV.
+- Shift dan kas laci: kas masuk dan kas keluar dengan batas persetujuan, serta selisihnya.
+- Laporan penjualan per hari dan per metode bayar. Rekap harian bisa diunduh sebagai CSV.
 - Staf, perangkat kasir, verifikasi dua langkah (TOTP), dan riwayat keamanan.
-- Banyak outlet dalam satu instalasi.
+- Banyak outlet dalam satu server. Pemilik menambah outlet sendiri, sebanyak jumlah outlet di lisensinya.
+- Data toko (katalog, penjualan, shift dan kas, stok) bisa diunduh pemilik sebagai CSV dalam satu berkas ZIP.
 
 <table>
   <tr>
@@ -110,8 +113,8 @@ Semua layanan berjalan di server Anda sebagai kontainer Docker. Kasir menyimpan 
 Di server, sebagai pengguna dengan sudo:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/pos-install
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/pos-install
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 chmod +x pos-install
 ```
@@ -124,7 +127,7 @@ Kode lisensi berbentuk `SLRG-XXXXX-XXXXX-XXXXX-XXXXX` dikirim Slorog. Jalankan p
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.31 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.33 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Nama Usaha" --nama-pemilik "Nama Pemilik" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket nama-bucket \
      --s3-kredensial-file /root/s3-kredensial
@@ -136,17 +139,17 @@ Pemasangan memakan sekitar 30 menit. Persiapan bucket, opsi lain, dan langkah se
 
 Kasir Slorog berjalan di HP atau tablet Android 7 ke atas. APK untuk versi ini ada di halaman rilisnya:
 
-https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.31/slorog-kasir-v0.1.0-rc.31.apk
+https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.33/slorog-kasir-v0.1.0-rc.33.apk
 
 Untuk memeriksanya di laptop, unduh APK dan `SHA256SUMS` ke satu folder:
 
 ```
-curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.31/slorog-kasir-v0.1.0-rc.31.apk
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/SHA256SUMS
+curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.33/slorog-kasir-v0.1.0-rc.33.apk
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-Di Mac pakai `shasum -a 256 -c --ignore-missing SHA256SUMS`. Hasilnya harus `slorog-kasir-v0.1.0-rc.31.apk: OK`.
+Di Mac pakai `shasum -a 256 -c --ignore-missing SHA256SUMS`. Hasilnya harus `slorog-kasir-v0.1.0-rc.33.apk: OK`.
 
 Untuk memasang, salin APK ke HP lewat kabel USB, Google Drive, atau pesan ke diri sendiri. Buka berkasnya di HP, izinkan "Instal aplikasi tidak dikenal", lalu pilih Instal. Bila Play Protect memperingatkan, pilih Detail lalu "Tetap instal". Versi baru dipasang di atas yang lama dan data di HP tetap ada.
 
@@ -165,10 +168,10 @@ Ketentuan pemakaian ada di perjanjian lisensi yang Anda tanda tangani. Berkas di
 Pemasang dan `pos-deploy` memeriksa tanda tangan setiap image sebelum menjalankannya. Tim keamanan Anda bisa memeriksanya sendiri dengan [cosign](https://github.com/sigstore/cosign) dan kunci publik di repo ini:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/cosign.pub
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.31
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.31
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.31
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/cosign.pub
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.33
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.33
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.33
 ```
 
 Image ditandatangani dengan kunci Slorog dan tidak dicatat di log transparansi Rekor. Karena itu cosign perlu `--insecure-ignore-tlog`. Keasliannya dijamin oleh kunci di `cosign.pub`.
@@ -178,6 +181,8 @@ Image ditandatangani dengan kunci Slorog dan tidak dicatat di log transparansi R
 | Panduan | Isi |
 |---|---|
 | [Memasang](panduan/pasang.md) | Server, DNS, bucket cadangan, pemasang, dan langkah pertama di back-office |
+| [Pemakaian harian: pemilik](panduan/pemilik.md) | Dasbor, transaksi, shift dan kas, stok, laporan, dan pengaturan toko di back-office |
+| [Pemakaian harian: kasir](panduan/kasir.md) | Masuk dengan PIN, buka shift, menjual, bayar, struk, saat internet putus, dan tutup shift di HP kasir |
 | [Memperbarui](panduan/pembaruan.md) | Pembaruan dengan `pos-deploy` dan kembali ke versi sebelumnya |
 | [Cadangan dan pemulihan](panduan/cadangan-pemulihan.md) | Jadwal cadangan, bucket, latihan pemulihan, dan pindah ke VPS baru |
 | [Mengatasi masalah](panduan/masalah.md) | HTTPS, lisensi, cadangan, dan paket diagnosis |

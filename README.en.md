@@ -24,13 +24,14 @@
 
 Slorog Mandiri is the edition of Slorog that you install on your own server. The back office runs in a web browser. The till runs on Android phones and tablets and keeps selling when the internet is down. Store data stays on your server and is never sent to Slorog.
 
-This repository holds the installer `pos-install`, the guides for IT teams, and the public key to verify the images. The till app is on the [releases page](https://github.com/slorog/mandiri/releases). This page describes version **v0.1.0-rc.31**.
+This repository holds the installer `pos-install`, the guides for IT teams, and the public key to verify the images. The till app is on the [releases page](https://github.com/slorog/mandiri/releases). This page describes version **v0.1.0-rc.33**.
 
 The product and the guides are in Indonesian.
 
 ## At a glance
 
-- **Keeps selling offline.** Sales are stored on the till and reach the server once it is back online.
+- **Keeps selling offline.** For up to 7 days without internet, sales are stored on the till and reach the server once it is back online. In our test, 450 offline sales over 72 hours (on a sped-up device clock) arrived as exactly 450 on the server, even with the queue sent three times.
+- **Prices and taxes add up.** The till and the server share one pricing engine for VAT (PPN), PBJT, service charge, and rounding, so the receipt matches the report.
 - **Your data stays on your server.** Sales, products, customers, and accounts are never sent to Slorog. The server sends licence data only, and the till sends crash reports without personal data.
 - **One command to install.** `pos-install` sets up Docker, HTTPS from Let's Encrypt, the firewall, and backups. It checks the signature of every image before installing it.
 - **Encrypted backups.** Weekly full backups, daily differentials, and continuous WAL, encrypted with AES-256 before they leave for your own S3 bucket.
@@ -42,18 +43,20 @@ The product and the guides are in Indonesian.
 
 - Sell from the catalogue, or scan barcodes with the camera, a USB scanner, or a Bluetooth scanner.
 - Held orders, discounts, and voids approved by a supervisor.
-- Receipts on 58 mm thermal printers, and kitchen and bar tickets for cafés and warungs.
-- Each cashier signs in with their own PIN. Shifts and the cash drawer are recorded per cashier.
+- Payment by cash, the shop's printed QRIS, bank transfer, or debit/credit card, with a reference number for non-cash payments.
+- Receipts on Bluetooth 58 mm thermal printers, and kitchen and bar tickets for cafés and warungs.
+- Each cashier signs in with their own PIN, and every sale records its cashier. The drawer is counted per shift: at shift close the cashier counts it without seeing the expected amount.
 
 **Back office in the browser**
 
 - A dashboard of revenue by payment method and of what needs attention today.
 - A catalogue with variants, SKUs, and barcodes, and CSV import.
 - Stock: goods received, stock out, stock counts, and stock cards.
-- Shifts and the cash drawer: cash in, cash out with an approval limit, and the difference.
-- Sales reports by day and by payment method, with CSV download.
+- Shifts and the cash drawer: cash in and cash out with approval limits, and the difference.
+- Sales reports by day and by payment method. The daily summary downloads as CSV.
 - Staff, till devices, two-step verification (TOTP), and a security log.
-- Several outlets in one installation.
+- Several outlets on one server. The owner adds them, up to the number of outlets in the licence.
+- The owner can download the shop's data (catalogue, sales, shifts and cash, stock) as CSV files in one ZIP.
 
 <table>
   <tr>
@@ -112,8 +115,8 @@ Every service runs on your server as a Docker container. The till stores each sa
 On the server, as a user with sudo:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/pos-install
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/pos-install
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 chmod +x pos-install
 ```
@@ -126,7 +129,7 @@ Slorog sends you a licence code of the form `SLRG-XXXXX-XXXXX-XXXXX-XXXXX`. Run 
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.31 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.33 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Business Name" --nama-pemilik "Owner Name" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket bucket-name \
      --s3-kredensial-file /root/s3-kredensial
@@ -138,17 +141,17 @@ Installation takes about 30 minutes. The bucket set-up, the other options, and t
 
 The Slorog till runs on Android 7 or later. The APK of this version is on its release page:
 
-https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.31/slorog-kasir-v0.1.0-rc.31.apk
+https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.33/slorog-kasir-v0.1.0-rc.33.apk
 
 To verify it on a laptop, download the APK and `SHA256SUMS` into one folder:
 
 ```
-curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.31/slorog-kasir-v0.1.0-rc.31.apk
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/SHA256SUMS
+curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.33/slorog-kasir-v0.1.0-rc.33.apk
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-On a Mac use `shasum -a 256 -c --ignore-missing SHA256SUMS`. It must print `slorog-kasir-v0.1.0-rc.31.apk: OK`.
+On a Mac use `shasum -a 256 -c --ignore-missing SHA256SUMS`. It must print `slorog-kasir-v0.1.0-rc.33.apk: OK`.
 
 To install it, copy the APK to the phone by USB cable, Google Drive, or a message to yourself. Open the file on the phone, allow "Install unknown apps", and choose Install. If Play Protect warns you, choose Details, then "Install anyway". A new version installs over the old one and keeps the data on the phone.
 
@@ -167,10 +170,10 @@ The terms of use are in the licence agreement you sign. The files in this reposi
 The installer and `pos-deploy` check the signature of every image before running it. Your security team can check them too, with [cosign](https://github.com/sigstore/cosign) and the public key in this repository:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.31/cosign.pub
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.31
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.31
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.31
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.33/cosign.pub
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.33
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.33
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.33
 ```
 
 The images are signed with the Slorog key and not recorded in the Rekor transparency log, so cosign needs `--insecure-ignore-tlog`. The key in `cosign.pub` is what vouches for them.
@@ -180,6 +183,8 @@ The images are signed with the Slorog key and not recorded in the Rekor transpar
 | Guide | Covers |
 |---|---|
 | [Memasang](panduan/pasang.md) (installing) | Server, DNS, backup bucket, the installer, and the first steps in the back office |
+| [Pemakaian harian: pemilik](panduan/pemilik.md) (daily use, owners) | The dashboard, sales, shifts and cash, stock, reports, and shop settings in the back office |
+| [Pemakaian harian: kasir](panduan/kasir.md) (daily use, cashiers) | Signing in with a PIN, opening a shift, selling, payment, receipts, working offline, and closing the shift on the till |
 | [Memperbarui](panduan/pembaruan.md) (updating) | Updating with `pos-deploy` and returning to the previous version |
 | [Cadangan dan pemulihan](panduan/cadangan-pemulihan.md) (backup and restore) | The backup schedule, buckets, restore drills, and moving to a new VPS |
 | [Mengatasi masalah](panduan/masalah.md) (troubleshooting) | HTTPS, the licence, backups, and the diagnostic bundle |
