@@ -19,6 +19,22 @@ Bila salah satu langkah gagal, `pos-deploy` kembali sendiri ke versi sebelumnya.
 
 Kasir tetap menjual selama pembaruan dan mengirim antreannya begitu server menjawab lagi.
 
+## Image database
+
+Sebagian rilis membawa image database baru, misalnya perbaikan keamanan. `pos-deploy` tidak menggantinya sendiri, karena database berhenti sekitar 30 detik saat diganti. Bila ada image baru, keluaran `pos-deploy` memuat baris seperti ini:
+
+```
+image database baru: pos-postgres 18.7-r2. Pada jam sepi (db berhenti sekitar 30 detik): sudo pos-db-image 18.7-r2
+```
+
+Jalankan perintah di baris itu pada jam sepi. `pos-db-image` memeriksa tanda tangan image dan membuat cadangan lebih dulu, lalu menyalakan ulang database. Kasir tetap menjual selama itu. Bila gagal, image lama kembali sendiri.
+
+Server yang belum pernah menampilkan baris itu, misalnya yang dipasang sebelum `pos-db-image` ada, cukup menjalankan perintah ini sekali pada jam sepi, sesudah memperbarui. Bila database sudah memakai image rilis yang terpasang, perintah ini tidak mengubah apa pun.
+
+```
+sudo pos-db-image $(cat /opt/pos/backup/VERSION)
+```
+
 ## Perintah lain
 
 - Kembali ke versi sebelumnya: `sudo pos-deploy --rollback`.
