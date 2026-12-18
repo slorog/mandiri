@@ -37,7 +37,7 @@ sudo pos-db-image $(cat /opt/pos/backup/VERSION)
 
 ## Perintah lain
 
-- Kembali ke versi sebelumnya: `sudo pos-deploy --rollback`.
+- Kembali ke versi sebelumnya: `sudo pos-deploy --rollback`. Dari rc.38 ke rc.37 atau lebih lama, posting atau hapus dulu draf penerimaan dan stok keluar yang barisnya memakai satuan lain (dus, renteng) di back-office, menu Stok, Dokumen: rc.37 mencatat jumlah baris itu dalam satuan dasar.
 - Versi yang berjalan: `sudo pos-deploy --status`.
 
 `pos-install` hanya dipakai untuk memasang dan memulihkan. Unduh versi yang sama dengan rilis yang berjalan.

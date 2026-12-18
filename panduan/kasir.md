@@ -68,12 +68,15 @@ Satu HP hanya punya satu shift terbuka. Bila belum ada, layar menampilkan **Mula
 
 - Dengan kamera: ketuk tombol kamera di samping kolom cari, lalu arahkan ke barcode. Setiap barcode yang terbaca masuk ke keranjang dan HP bergetar. Ketuk **Selesai** bila sudah.
 - Dengan pemindai USB atau Bluetooth: ketuk tombol pemindai di samping kolom cari. Kolom menulis **Pindai barcode sekarang**. Pindai barangnya. Untuk mengetik lagi, ketuk kolom cari.
+- Barcode dus atau satuan lain masuk ke keranjang sebagai satu satuan itu, misalnya **1 dus**, dengan harga dusnya.
 - Barcode yang tidak dikenal: **Barcode … tidak ada di katalog.** Cari produknya dengan nama.
 
 ### Keranjang
 
 - Di HP, ketuk **Keranjang · … barang** untuk membuka atau menutup keranjang. Di tablet, keranjang selalu tampil di kanan.
 - Ubah jumlah dengan tombol plus dan minus. Pada jumlah 1, tombol minus menjadi tempat sampah untuk menghapus barang itu. Menggeser barang ke samping juga menghapusnya. Salah hapus? Ketuk **Urungkan**.
+- Barang yang punya satuan lain menampilkan satuannya di barisnya, misalnya **pcs**. Ketuk satuan itu untuk membuka **Pilih satuan**, lalu pilih satuan lain, misalnya dus (isi 40 pcs). Jumlah barisnya tetap, jadi 3 pcs menjadi 3 dus.
+- Harga grosir dipakai otomatis. Begitu jumlah satu barang di keranjang mencapai batas grosirnya, dihitung bersama isi dus yang ikut dibeli, barang itu yang dijual per pcs memakai harga grosir. Dus tetap seharga dusnya. Contoh: mi instan Rp3.500 per pcs, dus isi 40 Rp120.000, grosir mulai 12 pcs Rp3.200. 12 pcs menjadi Rp38.400, dan 1 dus dengan 3 pcs menjadi Rp129.600.
 - Untuk mengosongkan keranjang, ketuk **Kosongkan keranjang** (di tablet: ikon keranjang dicoret). Pilih alasannya, misalnya **Pelanggan pergi** atau **Salah pilih**, lalu ketuk **Kosongkan keranjang** sekali lagi.
 
 Di setiap daftar alasan, **Lainnya** wajib diberi catatan.

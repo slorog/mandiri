@@ -150,9 +150,9 @@ Stok › Ringkasan memuat **Nilai persediaan**, jumlah barang **Di bawah minimum
 ### Penerimaan barang
 
 1. Di Stok › Ringkasan, pilih **Penerimaan barang**.
-2. Isi **Tanggal**. Bila perlu, isi **Pemasok dan catatan**, misalnya nama pemasok dan nomor fakturnya.
+2. Isi **Tanggal**. Bila barangnya dari pemasok, pilih **Pemasok**: nilainya masuk hutang pemasok itu saat diposting (lihat [Pembelian dan hutang](#pembelian-dan-hutang)). Isi **Catatan** bila perlu, misalnya nomor faktur pemasok.
 3. Di **Pindai barcode atau cari produk**, ketik nama produk atau pindai barcodenya.
-4. Isi jumlah dan **Harga beli (Rp)** setiap barang.
+4. Isi **Jumlah** dan **Harga beli (Rp)** setiap barang. Untuk barang yang punya satuan lain, pilih **Satuan**-nya, misalnya dus. Stok bertambah dalam satuan dasar. Bila barangnya punya tanggal kedaluwarsa, isi juga **Kedaluwarsa** (lihat [Kedaluwarsa](#kedaluwarsa)).
 5. Pilih **Simpan draf** untuk melanjutkan nanti, atau **Posting** untuk menambah stok.
 
 Barang tanpa harga beli masuk dengan biaya 0, jadi HPP-nya tidak lengkap. Pilih **Isi harga beli** untuk melengkapinya sebelum posting. Setelah diposting, dokumen terkunci. Kesalahan dikoreksi lewat dokumen baru atau opname.
@@ -181,6 +181,42 @@ Bila ada kasir yang belum mengirim semua penjualannya, lembar hitung memperingat
 ### Kartu stok
 
 Kartu stok memuat sisa sekarang, stok minimum, biaya rata-rata, dan nilai persediaan satu barang. Di bawahnya tercatat setiap gerakan barang itu, misalnya penjualan, penerimaan, stok keluar, opname, dan pembatalan, beserta saldo sesudahnya. Klik nama barang di Ringkasan untuk membukanya.
+
+### Pemasok
+
+Buka Stok › Pemasok, lalu pilih **Tambah pemasok**. Hanya **Nama pemasok** yang wajib. Nama kontak, telepon, email, alamat, dan catatan, misalnya hari kirim atau syarat bayar, boleh dikosongkan.
+
+Daftar pemasok memuat hutang setiap pemasok. Buka satu pemasok untuk melihat hutangnya, PO yang masih berjalan, pesanan pembelian, penerimaan barang, dan pembayaran kepadanya. Pemasok yang tidak dipakai lagi diarsipkan dengan ikon **Arsipkan**; PO yang sudah ada tetap bisa diterima dan dibayar. Jumlah hutang dan pembayaran hanya tampil bagi yang boleh melihat HPP.
+
+### Pembelian dan hutang
+
+Pesanan pembelian (PO) mencatat barang yang dipesan ke pemasok. Hanya produk yang stoknya dilacak yang bisa dipesan.
+
+1. Buka Stok › Pembelian, lalu pilih **Pesanan baru**.
+2. Pilih **Pemasok (wajib)**. Bila perlu, isi **Perkiraan datang** dan **Catatan**.
+3. Di **Pindai barcode atau cari produk**, tambahkan barangnya. Isi **Jumlah**, pilih **Satuan**, misalnya dus, lalu isi **Harga beli (Rp)** per satuan itu.
+4. Pilih **Simpan draf** untuk melanjutkan nanti, atau **Kirim ke pemasok**.
+
+Setelah dikirim, barang, satuan, dan harganya terkunci. Jumlahnya masih bisa diubah dengan **Ubah jumlah** sampai barang pertama diterima. Stok dan hutang baru berubah saat barang diterima.
+
+**Terima barang.** Saat barang datang, buka pesanannya, lalu pilih **Terima barang**. Isi jumlah yang datang di kolom **Diterima**; kosongkan atau isi 0 untuk barang yang belum datang. Harga beli terisi harga PO; ubah bila tagihan pemasok berbeda. Isi **Tanggal terima** dan **Catatan** bila perlu, misalnya nomor surat jalan, lalu pilih **Simpan penerimaan**. Stok bertambah dalam satuan dasar, jadi 1 dus isi 40 menambah 40 pcs. Pesanan yang baru datang sebagian tetap terbuka untuk sisanya. Bila sisanya tidak akan datang, pilih ikon **Tutup pesanan**. Pesanan yang belum menerima barang apa pun dihentikan dengan ikon **Batalkan pesanan**. Keduanya meminta alasan.
+
+**Bayar.** Hutang ke pemasok adalah nilai penerimaan yang sudah diposting dikurangi pembayaran kepadanya. Pilih **Bayar** di pesanan atau di halaman pemasok. Isi **Tanggal bayar**, **Jumlah (Rp)**, dan **Cara bayar**. Bila perlu, pilih PO-nya di **Untuk PO** dan isi **Referensi**, misalnya nomor bukti transfer. Lalu pilih **Simpan pembayaran**. Pembayaran yang salah dicatat dibatalkan dengan ikon **Batalkan pembayaran** beserta alasannya, tidak dihapus.
+
+Contoh: PO 2 dus mi instan seharga Rp110.000 per dus. Datang 1 dus, lalu dibayar Rp50.000. Hutang ke pemasok itu Rp60.000, yaitu Rp110.000 dikurangi Rp50.000, dan 1 dus masih ditunggu.
+
+### Kedaluwarsa
+
+Tanggal kedaluwarsa dicatat per baris penerimaan, dan setiap baris yang bertanggal menjadi satu batch. Tanggalnya opsional: isi bila barangnya punya tanggal kedaluwarsa.
+
+- Di **Penerimaan barang**, isi kolom **Kedaluwarsa** di baris barangnya sebelum **Posting**.
+- Di **Terima barang** sebuah pesanan, isi **Kedaluwarsa** di baris yang datang. Detail pesanan menampilkan **Kedaluwarsa terdekat** setiap penerimaannya.
+
+Buka Stok › Kedaluwarsa untuk melihat barang yang kedaluwarsa dalam 30 hari atau sudah lewat, yang paling dekat dulu. Ganti rentangnya dengan tab **7 hari** atau **90 hari**. Setiap baris memuat barangnya, tanggal kedaluwarsa, **Sisa**, dan **Dokumen asal**. Di bawah tanggal tertulis **Lewat N hari** bila sudah kedaluwarsa N hari, **Hari ini** bila kedaluwarsa hari ini, atau **N hari lagi** bila belum. Yang sudah lewat ditandai bingkai dan ikon peringatan, dan yang kedaluwarsa dalam 7 hari ditandai ikon kalender. Batch yang sisanya habis tidak tampil lagi.
+
+Penjualan, stok keluar, dan opname yang menurunkan stok memakai stok tanpa tanggal kedaluwarsa lebih dulu, lalu batch yang paling dekat kedaluwarsanya. Barang kedaluwarsa yang dibuang dicatat lewat **Stok keluar** dengan alasan **Kedaluwarsa**. Stok keluar ini langsung mengurangi batch, yang paling dekat kedaluwarsanya dulu.
+
+Contoh: susu UHT diterima dua kali, 10 pcs kedaluwarsa 1 Maret dan 10 pcs kedaluwarsa 1 April. Setelah 12 pcs terjual, batch 1 Maret habis dan batch 1 April bersisa 8 pcs.
 
 ## Laporan
 
@@ -271,6 +307,15 @@ Barang tanpa kategori masuk ke dapur. Rute bar memakai printer dapur bila kasir 
 5. Pilih **Simpan produk**.
 
 Produk yang tidak dijual lagi diarsipkan dengan ikon **Arsipkan**, sehingga tidak tampil di kasir. Kembalikan dari tab **Diarsipkan** dengan ikon **Pulihkan**.
+
+**Satuan dan harga grosir.** Barang yang juga dijual per dus, renteng, atau satuan lain diatur di folder **Satuan dan harga grosir**. Folder ini muncul setelah produk disimpan. Stok selalu dihitung dalam satuan dasar, misalnya pcs.
+
+1. Buka produknya, lalu folder **Satuan dan harga grosir**.
+2. Di **Satuan lain**, pilih **Tambah satuan**. Isi **Nama satuan**, misalnya dus, **Isi** dalam satuan dasar, misalnya 40, **Harga (Rp)**, dan **Barcode** dus itu bila ada.
+3. Di **Harga grosir**, pilih **Tambah harga grosir**. Isi **Mulai**, misalnya 12 pcs, dan harga per satuan dasar, misalnya Rp3.200.
+4. Pilih **Simpan perubahan**.
+
+Batas grosir dihitung per transaksi, bersama isi dus atau satuan lain yang ikut dibeli. Harga grosir berlaku untuk barang yang dijual per satuan dasar; dus tetap seharga dusnya. Contoh: mi instan Rp3.500 per pcs, dus isi 40 Rp120.000, dan grosir mulai 12 pcs Rp3.200. Pembeli 12 pcs membayar Rp38.400. Pembeli 1 dus dan 3 pcs membayar Rp120.000 ditambah 3 × Rp3.200, jadi Rp129.600. Satuan lain dan harga grosir butuh aplikasi kasir rc.38 atau yang lebih baru; aplikasi lama tidak mengenal barcode satuan lain dan menjual dengan harga biasa. Produk dengan **Harga diketik kasir** tidak memakai satuan lain dan harga grosir.
 
 **Kategori.** Di Katalog › Kategori, ketik nama di **Kategori baru**, lalu pilih **Tambah**. Kasir menampilkan kategori menurut urutan daftar. Untuk memindahkan kategori, seret pegangannya atau pakai panah naik dan turun. Kategori yang masih berisi produk aktif tidak bisa diarsipkan.
 
