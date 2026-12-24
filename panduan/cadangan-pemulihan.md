@@ -1,6 +1,6 @@
 # Cadangan dan pemulihan
 
-> **Tanpa `secrets.json`, cadangan tidak bisa dibuka.** Cadangan dienkripsi AES-256 di server sebelum dikirim, dengan sandi yang hanya ada di `/etc/pos/secrets.json`. Simpan salinannya di luar server (panduan [pasang](pasang.md), bagian 5).
+> **Tanpa `secrets.json`, cadangan tidak bisa dibuka.** Cadangan dienkripsi AES-256 di server sebelum dikirim, dengan sandi yang hanya ada di `/etc/pos/secrets.json`. Simpan salinannya di luar server (panduan [pasang](pasang.md), bagian 5). Simpan salinan baru setiap kali berkas itu berubah: sesudah menambah atau mengganti bucket (di bawah) dan sesudah pembaruan yang membuat kunci segel (panduan [pembaruan](pembaruan.md), Kunci segel). Server pengganti yang dipulihkan dengan salinan tanpa kunci segel tidak dapat membuka nomor HP pelanggan, rahasia TOTP, dan kunci penyedia QRIS.
 
 ## Jadwal
 

@@ -20,9 +20,9 @@ Nama Anda tidak ada? Minta pemilik menambahkan Anda sebagai staf di outlet ini, 
 ### Bila PIN salah
 
 - Setiap PIN salah: **PIN tidak cocok. Coba lagi.**
-- Sesudah 5 kali salah berturut-turut: **Terlalu banyak PIN salah. Coba lagi dalam … detik.** Waktu tunggunya mulai 30 detik dan makin lama setiap kali salah lagi, sampai 1 jam.
+- Sesudah 5 kali salah berturut-turut: **Terlalu banyak PIN salah. Coba lagi dalam …** Waktu tunggunya mulai 30 detik dan makin lama setiap kali salah lagi, sampai 1 jam. Layar menulisnya dalam detik, menit, atau jam dan menit.
 - Sesudah 10 kali salah: **PIN terkunci. Minta manajer mengatur ulang.**
-- Bila PIN salah 30 kali dalam 10 menit di satu HP, oleh siapa pun, HP itu terkunci untuk semua kasir: **Perangkat terkunci karena terlalu banyak PIN salah. Minta manajer membuka perangkat.**
+- Bila PIN salah 30 kali dalam 10 menit di satu HP, oleh siapa pun, HP itu terkunci untuk semua kasir. Kunci pertama berlaku 15 menit. Bila terulang sebelum ada yang berhasil masuk, setiap kunci dua kali lebih lama dari yang sebelumnya, paling lama 1 hari. Selama HP tersambung internet, layar menulis **Terlalu banyak PIN salah. Coba lagi dalam …** dengan sisa waktunya, misalnya 24 jam 0 menit. Tanpa internet, layar menulis **Perangkat terkunci karena terlalu banyak PIN salah. Sambungkan perangkat ke internet, lalu masuk lagi; bila masih terkunci, waktu tunggunya akan tampil.** Lakukan seperti pesannya.
 
 ### Lupa PIN
 
@@ -38,9 +38,9 @@ PIN yang mudah ditebak, seperti urutan atau angka berulang, ditolak.
 
 ### Layar kasir
 
-Sesudah shift dibuka, menu tampil di bawah layar, atau di kiri pada tablet lebar: **Jual**, **Tertahan**, **Transaksi**, **Shift** (di tablet: **Shift dan kas**), dan **Lainnya**.
+Sesudah shift dibuka, menu tampil di bawah layar, atau di kiri pada tablet lebar: **Jual**, **Tertahan**, **Transaksi**, **Shift** (di tablet: **Shift dan kas**), dan **Lainnya**. Outlet yang punya mesin laundry koin juga menampilkan **Mesin** sesudah **Jual**, atau di dalam **Lainnya** bila outlet itu memakai menu **Meja**.
 
-Di kanan atas ada tanda sinkron (lihat [bagian 9](#9-saat-internet-putus)) dan kotak berisi inisial nama Anda.
+Di kanan atas ada tanda sinkron (lihat [bagian 11](#11-saat-internet-putus)) dan kotak berisi inisial nama Anda.
 
 Bila layar tidak disentuh 2 menit, aplikasi terkunci sendiri. Isi keranjang tetap ada. Masuk lagi dengan PIN.
 
@@ -62,6 +62,8 @@ Satu HP hanya punya satu shift terbuka. Bila belum ada, layar menampilkan **Mula
 - Setiap varian punya kartu sendiri, bernama produk dan variannya.
 - Untuk produk berharga bebas, aplikasi meminta **Harga satuan**. Ketik harganya, lalu ketuk **Tambah ke keranjang**.
 - Untuk produk yang jumlahnya boleh pecahan, aplikasi meminta **Jumlah**. Ketik dengan koma, misalnya 0,25, lalu ketuk **Tambah ke keranjang**.
+- Untuk produk per m², misalnya karpet, isi **Panjang** dan **Lebar** dalam meter. Aplikasi menghitung luasnya.
+- Bila produk punya minimum, misalnya 3 kg, jumlah yang kurang ditagih sebesar minimumnya. Keranjang dan struk tetap menyebut ukuran sebenarnya, misalnya **1,8 kg, minimum 3 kg**.
 - Kartu produk bisa menulis **Sisa …** atau **Habis**. Produk yang **Habis** tetap bisa dijual.
 
 ### Memindai barcode
@@ -70,6 +72,37 @@ Satu HP hanya punya satu shift terbuka. Bila belum ada, layar menampilkan **Mula
 - Dengan pemindai USB atau Bluetooth: ketuk tombol pemindai di samping kolom cari. Kolom menulis **Pindai barcode sekarang**. Pindai barangnya. Untuk mengetik lagi, ketuk kolom cari.
 - Barcode dus atau satuan lain masuk ke keranjang sebagai satu satuan itu, misalnya **1 dus**, dengan harga dusnya.
 - Barcode yang tidak dikenal: **Barcode … tidak ada di katalog.** Cari produknya dengan nama.
+
+### Memilih mesin
+
+Bagian ini untuk outlet laundry koin. Saat Anda mengetuk atau memindai produk yang dijalankan di mesin, misalnya Cuci 10 kg, aplikasi menampilkan **Pilih mesin**.
+
+1. Ketuk mesin yang **Kosong**. Produknya masuk ke keranjang bersama nama mesinnya.
+2. Terima pembayarannya seperti biasa. Mesin dihitung berjalan sejak transaksinya selesai, dan struk menyebut, misalnya, **Cuci 1, sampai 10:45**.
+3. Nyalakan mesinnya. Aplikasi tidak tersambung ke mesin, jadi yang tampil adalah waktu yang dibeli pelanggan.
+
+Mesin yang bertanda **Berjalan sampai …** atau **Di keranjang** tetap bisa dipilih, misalnya untuk antrean berikutnya atau untuk menambah waktu pengering. Aplikasi menyebut kapan giliran itu mulai dan selesai. Bila pelanggan setuju, ketuk **Tetap pilih …**.
+
+Buka menu **Mesin** untuk melihat mesin mana yang kosong dan mana yang berjalan sampai jam berapa.
+
+- Salah pilih mesin: hapus barisnya dari keranjang, tambahkan lagi produknya, lalu pilih mesin yang benar.
+- Dua mesin sekaligus: tambahkan produknya dua kali dan pilih mesin yang berbeda. Jumlah 2 di satu mesin berarti dua giliran berurutan.
+- Pesanan yang masih ditahan belum menjalankan mesinnya.
+- Outlet yang juga memakai Mode jasa: bayar giliran mesin tanpa memilih pelanggan, supaya tidak menjadi tiket di **Papan**.
+- Saat internet putus, menu **Mesin** hanya memuat data terakhir dan penjualan di HP ini. Lihat dulu mesinnya sebelum memilih yang tampak kosong.
+
+### Memilih petugas
+
+Bagian ini untuk toko yang memberi komisi kepada orang yang mengerjakan, misalnya salon. Saat Anda menambahkan barang berkomisi yang pertama ke keranjang, aplikasi menampilkan **Pilih petugas**.
+
+1. Ketuk nama orang yang mengerjakannya. Bila tidak ada, ketuk **Tanpa petugas**.
+2. Lanjutkan menambah barang. Barang berkomisi berikutnya mengikuti petugas di baris berkomisi yang terakhir, tanpa bertanya lagi.
+3. Untuk menggantinya, ketuk nama petugas di baris barangnya, lalu pilih nama yang benar.
+
+- Dua potong rambut dalam satu pembayaran, dikerjakan dua orang: ketuk nama petugas di barisnya, pilih **1 saja**, lalu pilih orang keduanya. Barangnya menjadi dua baris.
+- Bila **Pilih petugas** ditutup tanpa memilih, barangnya tidak masuk ke keranjang.
+- Struk tidak menyebut nama petugas.
+- Petugas tiket jasa bisa dipilih saat tiketnya diterima, dan diganti saat tiketnya dibuka untuk dibayar. Sesudah dibayar, hanya pemilik atau admin yang bisa menggantinya, di back-office.
 
 ### Keranjang
 
@@ -106,6 +139,23 @@ Untuk melanjutkan, buka **Tertahan**. Angka pada menu itu adalah jumlah pesanan 
 - Pesanan dari hari sebelumnya ada di bawah **Hari bisnis lalu** dan bertanda **Basi**.
 - **Gabung pesanan** menyatukan beberapa pesanan tertahan ke pesanan yang paling dulu ditahan.
 - **Pisah tagihan** di keranjang memisahkan barang yang dibayar sekarang. Sisanya ditahan dan bisa dibuka lagi dari **Tertahan**.
+
+### Uang muka (DP)
+
+Pelanggan boleh membayar sebagian dulu untuk pesanan yang ditahan, sekali atau beberapa kali. Uangnya masuk ke laci shift yang sedang terbuka, tetapi belum dihitung sebagai penjualan sampai pesanannya dilunasi.
+
+1. Saat menahan pesanan, ketuk **Tahan dan terima uang muka**. Untuk pesanan yang sudah ditahan, buka pesanannya dari **Tertahan**, lalu ketuk **Terima uang muka**.
+2. Pilih cara bayarnya dan isi **Jumlah uang muka**. Paling banyak sebesar sisa tagihannya. Untuk tunai, isi **Uang diterima** bila pelanggan memberi uang lebih.
+3. Ketuk **Terima uang muka** (nontunai: **Konfirmasi pembayaran diterima**). Layar menulis, misalnya, **Uang muka Rp20.000 untuk A-07 diterima**, dan nota ambil yang tercetak menyebut setiap uang muka serta **Sisa** yang harus dibayar.
+
+Di **Tertahan**, pesanan itu bertanda, misalnya, **DP Rp20.000, sisa Rp30.000**. Saat pelanggan melunasi, buka pesanannya dan ketuk **Bayar**: aplikasi hanya menagih sisanya. Satu pesanan memegang paling banyak 8 uang muka. Total pesanan tidak boleh kurang dari uang muka yang sudah diterima.
+
+Pesanan yang memegang uang muka tidak bisa dihapus atau digabung. Bila pelanggan batal, kembalikan dulu uang mukanya:
+
+1. Buka pesanannya dari **Tertahan**, lalu ketuk **Retur uang muka**. Bila ada beberapa, pilih salah satu atau **Semua**.
+2. Pilih alasannya, lalu atasan menyetujui (lihat [bagian 6](#6-persetujuan-atasan)). Atasan mengetik PIN sekali untuk setiap uang muka.
+3. Layar menulis **Uang muka dikembalikan**, dan slip RETUR UANG MUKA tercetak. Kembalikan uang tunainya dari laci. Uang muka nontunai dikembalikan pemilik di luar aplikasi.
+4. Hapus pesanannya seperti biasa.
 
 ## 4. Bayar
 
@@ -174,10 +224,11 @@ Bila tetap gagal, kirim struk lewat **Bagikan** atau **WhatsApp**. Di **Transaks
 
 ## 6. Persetujuan atasan
 
-Tiga hal perlu disetujui atasan, langsung di HP kasir ini:
+Empat hal perlu disetujui atasan, langsung di HP kasir ini:
 
 - diskon di atas batas kasir;
 - pembatalan transaksi;
+- retur, termasuk retur uang muka;
 - kas masuk atau kas keluar di atas batas kasir.
 
 1. Layar **Persetujuan** terbuka. Atasan mengetuk namanya.
@@ -190,11 +241,16 @@ Siapa yang boleh menyetujui:
 
 - Diskon: manajer sampai Rp500.000 dan 30% pesanan; pemilik dan admin berapa pun.
 - Pembatalan: manajer untuk transaksi orang lain sampai Rp2.000.000; pemilik dan admin semua transaksi.
+- Retur: manajer untuk retur yang diminta orang lain atas transaksi orang lain, sampai Rp500.000 untuk semua retur satu transaksi dan paling lama 7 hari sesudah transaksinya; pemilik dan admin semua retur.
 - Kas masuk dan keluar: pemilik, admin, atau manajer.
 
 Kasir tidak bisa menyetujui. Atasan menyiapkan PIN persetujuannya sekali di setiap HP, lewat **Lainnya** › **PIN persetujuan**, dengan internet dan kata sandi back-office. Menu itu hanya tampil bila yang masuk adalah atasan. Bila belum ada yang menyiapkannya, layar menulis pesan yang diawali **Belum ada penyetuju dengan PIN persetujuan di kasir ini.**
 
-## 7. Membatalkan transaksi
+## 7. Membatalkan dan meretur transaksi
+
+Batalkan transaksi yang salah selama shift-nya masih terbuka. Bila pelanggan mengembalikan sebagian atau semua barangnya, buat retur.
+
+### Membatalkan
 
 Transaksi hanya bisa dibatalkan selama shift-nya masih terbuka di HP ini. Setiap pembatalan perlu persetujuan atasan dan internet.
 
@@ -205,9 +261,24 @@ Transaksi hanya bisa dibatalkan selama shift-nya masih terbuka di HP ini. Setiap
 5. Atasan menyetujui (lihat [bagian 6](#6-persetujuan-atasan)).
 6. Layar menulis **Transaksi dibatalkan**. Kembalikan uang tunainya kepada pelanggan, lalu ketuk **Sudah dikembalikan**. Pembayaran nontunai dikembalikan di luar aplikasi.
 
-Struknya bertanda **BATAL** dan tidak bisa dicetak atau dikirim lagi.
+Struknya bertanda **BATAL** dan tidak bisa dicetak atau dikirim lagi. Bila transaksi itu menjalankan mesin, gilirannya di menu **Mesin** ikut dilepas. Retur tidak melepas mesin.
 
-Bila shift sudah ditutup, layar menulis **Transaksi ini tidak bisa dibatalkan lagi: shift-nya sudah ditutup atau transaksi sudah dibatalkan.** Laporkan ke pemilik.
+Bila shift sudah ditutup, layar menulis **Transaksi ini tidak bisa dibatalkan lagi: shift-nya sudah ditutup atau transaksi sudah dibatalkan.** Buat retur bila pelanggan mengembalikan barangnya, atau laporkan ke pemilik.
+
+### Retur
+
+Retur mengembalikan sebagian atau semua barang dari satu transaksi, juga sesudah shift-nya ditutup. Retur hanya bisa dibuat untuk transaksi dari HP ini dan saat ada shift yang terbuka. Uang tunainya keluar dari laci shift yang sedang terbuka. Setiap retur perlu persetujuan atasan dan internet.
+
+1. Buka **Transaksi**, lalu ketuk transaksinya.
+2. Ketuk **Retur**. Bila transaksi sudah tidak bisa dibatalkan, tersedia juga **Retur penuh**, yang langsung memilih semua barang yang tersisa.
+3. Atur jumlah setiap barang yang dikembalikan. Batasnya tertulis di bawah nama barang: **Sisa dapat diretur**. Bila barangnya dikerjakan petugas, namanya juga tertulis di situ. Pilih baris petugas yang benar, karena komisinya ikut dikurangi. Di HP, ketuk **Lanjut**.
+4. Pilih alasannya, misalnya **Barang rusak**, **Salah pesan pelanggan**, atau **Salah input kasir**. Untuk **Lainnya**, tulis catatannya.
+5. Periksa **Kembali ke stok**. Pilihan ini terisi sendiri dari alasannya dan bisa diubah. Matikan bila barangnya tidak bisa dijual lagi.
+6. Periksa uang yang dikembalikan di baris **Dikembalikan**, lalu ketuk **Konfirmasi retur**.
+7. Atasan menyetujui (lihat [bagian 6](#6-persetujuan-atasan)).
+8. Layar menulis **Retur tersimpan**. Kembalikan uang tunainya kepada pelanggan, lalu ketuk **Sudah dikembalikan**. Pembayaran nontunai, misalnya QRIS, dikembalikan pemilik lewat penyedia pembayarannya, di luar aplikasi.
+
+Struk retur tercetak sendiri. Untuk mencetaknya lagi, ketuk ikon printer di samping nomor retur pada transaksinya; cetakan ulang bertanda SALINAN. Di **Transaksi**, transaksi itu bertanda **RETUR SEBAGIAN**, atau **DIRETUR** bila semua barangnya sudah kembali.
 
 ## 8. Dapur dan bar
 
@@ -224,7 +295,74 @@ Bila ada tiket yang belum tercetak, ikon dapur dengan angka tampil di atas layar
 - **Menunggu printer**: tiket tercetak sendiri begitu printer siap.
 - **Gagal dicetak**: ketuk **Cetak lagi**.
 
-## 9. Saat internet putus
+## 9. Meja dan pelayan
+
+Bagian ini hanya berlaku bila pemilik menyalakan Layanan meja di back-office. Menu **Meja** lalu menampilkan setiap meja per area dengan statusnya: **Kosong**, **Terisi**, atau **Tagihan dicetak**. Ketuk meja kosong untuk mencatat pesanan di meja itu. Ketuk meja terisi untuk membuka pesanannya.
+
+### Mencatat pesanan meja
+
+1. Pilih produk seperti biasa.
+2. Ketuk **Tahan**, atau **Kirim pesanan** bila Anda pelayan. Pilih mejanya, atau **Tanpa meja**.
+3. Bila Mode F&B menyala, tiket dapur tercetak dengan nomor pesanan dan mejanya, misalnya DAPUR - A-07 - Meja Dalam 1. Barang yang ditambahkan kemudian tercetak di tiket bertanda TAMBAHAN.
+
+Untuk memindahkan pesanan, buka pesanannya, ketuk **Pindah meja**, lalu pilih meja baru. Meja yang sudah terisi boleh dipilih setelah Anda mengonfirmasi.
+
+### Mode pelayan
+
+Pelayan masuk dengan PIN seperti kasir, tanpa membuka shift. Pelayan mencatat dan mengirim pesanan, memindahkan meja, dan mencetak tagihan, tetapi tidak menerima bayaran.
+
+- Saat tamu siap membayar, buka pesanannya, ketuk **Serahkan ke kasir**, lalu pilih HP kasir. Layar menulis **Pesanan … diserahkan ke …**, dan pesanan pindah ke HP kasir. Langkah ini butuh internet.
+- Selama internet mati, pesanan belum bisa diserahkan. Agar dibayar saat itu juga, minta kasir masuk di HP Anda lewat **Ganti operator**. Kasir membuka shift di HP Anda dan menutupnya setelah internet kembali.
+
+### Tagihan dan bayar
+
+1. Buka pesanan dari **Meja** atau **Tertahan**, lalu ketuk **Cetak tagihan**. Tagihan tercetak di printer struk HP ini, dan meja berstatus **Tagihan dicetak**.
+2. Ketuk **Bayar** seperti biasa. Untuk membayar sebagian, pakai **Pisah tagihan** (lihat [Menahan pesanan](#menahan-pesanan)).
+3. Setelah semua bagian dibayar, meja kembali **Kosong**.
+
+Pesanan dari HP lain tampil paling lambat 30 detik selama internet menyala. Saat luring, layar Meja menulis **Luring · data meja per …**, dan meja yang tampak kosong tetap bisa dipakai.
+
+## 10. Tiket jasa (laundry, salon, servis)
+
+Bagian ini hanya berlaku bila pemilik menyalakan Mode jasa di back-office. Pesanan yang ditahan lalu menjadi tiket bernomor, misalnya A-127, dengan pelanggan, janji selesai, dan status. Menu **Tertahan** berganti menjadi **Papan**.
+
+### Menerima tiket
+
+1. Pilih layanannya dan isi beratnya atau jumlahnya, misalnya 6,25 kg.
+2. Ketuk **Tahan**, lalu **Pelanggan**. Cari dengan nama atau 4 digit akhir nomor HP-nya. Bila belum terdaftar, ketuk **Pelanggan baru**, isi nomor HP dan namanya, tambahkan alamatnya bila pesanannya diantar, bacakan persetujuannya, centang yang disetujui pelanggan, lalu ketuk **Simpan dan pakai**.
+3. Periksa **Janji selesai**. Aplikasi mengisinya dari lama pengerjaan layanan yang paling lama. Bila perlu, pilih waktu lain.
+4. Ketuk **Tahan pesanan**, atau **Tahan dan terima uang muka** bila pelanggan membayar sebagian dulu (lihat [Uang muka](#uang-muka-dp)).
+
+Nota ambil berisi nomor tiket, janji selesai, sisa yang harus dibayar, dan kode QR tercetak. Berikan kepada pelanggan untuk dibawa saat mengambil.
+
+Pelanggan yang membayar penuh di depan: ketuk **Bayar**, pilih **Pelanggan**, lalu selesaikan pembayarannya. Nota ambilnya bertulisan LUNAS. Pembayaran tanpa pelanggan tidak menjadi tiket.
+
+### Papan
+
+**Papan** menampilkan tiket yang masih terbuka per status, dengan janji terdekat di atas. Tiket yang melewati janjinya bertulisan, misalnya, **Lewat 3 jam**.
+
+- **Mencari tiket**: ketik nomor tiket, nama, atau 4 digit akhir nomor HP.
+- **Mengubah status**: ketuk tiketnya, lalu pilih statusnya di bawah **Ubah status**, misalnya **Dikerjakan** atau **Siap**.
+- **Mencetak nota lagi**: ketuk tiketnya, lalu **Cetak nota ambil**.
+
+Tiket dari HP lain tampil paling lambat 30 detik selama internet menyala. Untuk mengubah atau membayar tiket yang dipegang HP lain, buka tiketnya, lalu ketuk **Ambil alih**. Langkah ini butuh internet.
+
+### Mengabari pelanggan lewat WhatsApp
+
+Buka tiketnya dari **Papan**. Ketuk **Kirim nota lewat WA** saat menerima tiket, atau **Kabari lewat WA** begitu tiketnya **Siap**. WhatsApp terbuka ke nomor pelanggan dengan pesan yang sudah terisi: total, uang muka, dan sisanya. Periksa pesannya, lalu kirim dari WhatsApp.
+
+- Nomor lengkapnya diminta ke server saat itu juga, dan tidak disimpan di HP kasir. Bila internet putus, pilih sendiri kontak pelanggan di WhatsApp.
+- Aplikasi tidak tahu apakah pesannya jadi Anda kirim, jadi tiket tidak bertanda sudah dikabari.
+
+### Saat pelanggan mengambil
+
+1. Di **Papan**, ketuk **Pindai nota ambil**, lalu arahkan kamera ke QR di nota. Bila notanya hilang, cari dengan nama atau 4 digit akhir nomor HP. Cocokkan nama dan 4 digit di tiketnya dengan orang yang mengambil.
+2. Bila belum lunas, ketuk **Buka**, lalu **Bayar**. Aplikasi hanya menagih sisanya. Sesudah pembayaran berhasil, ketuk **Tandai Diambil**.
+3. Bila sudah lunas, langsung ketuk **Tandai Diambil**.
+
+Tiket yang lunas dan sudah diambil hilang dari Papan. Tiket yang diambil sebelum dibayar tetap tampil di kolom **Diambil, belum bayar** sampai dilunasi. Tiket yang sudah lunas tetapi masih menahan uang muka tampil di kolom **Diambil, DP belum kembali** sampai uangnya Anda kembalikan lewat **Retur uang muka**.
+
+## 11. Saat internet putus
 
 Anda tetap bisa menjual tanpa internet. Penjualan disimpan di HP dan dikirim sendiri begitu internet tersambung lagi.
 
@@ -250,7 +388,7 @@ Penjualan yang belum terkirim hanya ada di HP ini. Jangan hapus aplikasi atau da
 
 Bila jam HP berbeda lebih dari 5 menit dari server, layar menulis **Jam perangkat berbeda … dari server. Perbaiki jam agar laporan akurat.** Ketuk **Atur jam**, lalu betulkan tanggal dan jamnya.
 
-## 10. Kas masuk dan kas keluar
+## 12. Kas masuk dan kas keluar
 
 Catat setiap uang yang masuk ke laci atau keluar dari laci di luar penjualan.
 
@@ -261,7 +399,7 @@ Catat setiap uang yang masuk ke laci atau keluar dari laci di luar penjualan.
 
 Tanpa persetujuan, kasir boleh mencatat sampai Rp200.000 sekali catat dan Rp500.000 dalam satu shift. Di atas itu, tombolnya menjadi **Minta persetujuan** (lihat [bagian 6](#6-persetujuan-atasan)). Semua catatan tampil di **Kas masuk dan keluar**.
 
-## 11. Tutup shift
+## 13. Tutup shift
 
 Tutup shift di akhir kerja. Aplikasi tidak pernah menunjukkan berapa uang yang seharusnya ada di laci. Hitung apa adanya.
 
@@ -279,7 +417,7 @@ Bila Anda mengisi Rp0, layar menulis **Uang dihitung Rp0. Pastikan laci memang k
 
 Sesudah itu, layar kembali menampilkan **Mulai shift** untuk shift berikutnya.
 
-## 12. Ganti kasir dan meninggalkan kasir
+## 14. Ganti kasir dan meninggalkan kasir
 
 - Untuk berganti kasir, ketuk kotak inisial Anda di kanan atas, atau **Lainnya** › **Ganti operator**. Kasir berikutnya mengetuk namanya dan mengetik PIN-nya.
 - Salah ketuk? Nama Anda bertanda **Kembali tanpa PIN**. Ketuk nama itu untuk kembali.
@@ -287,16 +425,16 @@ Sesudah itu, layar kembali menampilkan **Mulai shift** untuk shift berikutnya.
 
 Ganti operator tidak menutup shift. Kasir berikutnya menjual di shift yang sama, dan setiap penjualan mencatat siapa yang menjual. Bila laci berpindah tangan, tutup shift dulu, lalu kasir berikutnya membuka shift sendiri.
 
-## 13. Bila ada masalah
+## 15. Bila ada masalah
 
 Tanyakan ke pemilik atau manajer. Sebutkan apa yang sedang Anda kerjakan, pesan di layar persis seperti tertulis, nomor transaksi bila ada, dan jamnya. Bila diminta, buka **Lainnya** › **Status sinkron**, ketuk **Salin diagnostik**, lalu kirimkan hasilnya.
 
 - **PIN terkunci. Minta manajer mengatur ulang.** Minta PIN Anda diatur ulang (lihat [Lupa PIN](#lupa-pin)).
-- **Perangkat terkunci karena terlalu banyak PIN salah. Minta manajer membuka perangkat.** Panggil manajer.
+- **Perangkat terkunci karena terlalu banyak PIN salah. Sambungkan perangkat ke internet, lalu masuk lagi; bila masih terkunci, waktu tunggunya akan tampil.** Lakukan seperti pesannya. Kuncinya berakhir sendiri (lihat [Bila PIN salah](#bila-pin-salah)).
 - **Belum ada operator di stasiun ini**: sambungkan HP ke internet. Bila tetap kosong, minta pemilik menambahkan staf di outlet ini.
 - **Katalog belum tersinkron. …**: sambungkan HP ke internet dan tunggu produk terunduh.
 - **Outlet ini tidak menerima metode bayar apa pun. …**: minta pemilik mengaktifkan cara bayar di back-office, Pengaturan › Metode bayar.
-- **Penjualan diblokir**: lihat [bagian 9](#9-saat-internet-putus).
+- **Penjualan diblokir**: lihat [bagian 11](#11-saat-internet-putus).
 - **Dokumen ini ditolak karena ada data yang tidak valid. Salin diagnostik lalu hubungi pemilik toko.** Lakukan seperti pesannya.
 - **Langganan lisensi server toko ini sudah berakhir. Kasir berhenti menjual pada … bila lisensi tidak diperpanjang.** Beri tahu pemilik hari itu juga.
 - **Lisensi tidak berlaku**: data di HP aman. Periksa tanggal dan jam HP, lalu beri tahu pemilik atau pengelola server. Langkah untuk pengelola ada di [Mengatasi masalah](masalah.md#kasir-menampilkan-lisensi-tidak-berlaku).

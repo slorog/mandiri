@@ -10,6 +10,8 @@ Panduan ini untuk tim IT yang biasa memakai Linux lewat SSH. Pemasangan memakan 
    - `pos.perusahaan.co.id`: back-office;
    - `api.pos.perusahaan.co.id`: kasir.
 
+   Pakai subdomain khusus seperti `pos.…`, bukan domain utama perusahaan. Back-office meminta peramban memakai HTTPS selama 6 bulan untuk alamatnya dan semua subdomain di bawahnya (HSTS), jadi layanan lain di bawah alamat itu yang masih HTTP tidak akan terbuka di peramban tersebut.
+
    Bila DNS Anda di Cloudflare, pilih **DNS only** (awan abu-abu) untuk kedua record. Pemasang mengurus HTTPS sendiri.
 4. Tunggu sampai keduanya terbaca dari server:
 
@@ -48,7 +50,7 @@ Jalankan di dalam `tmux` supaya pemasangan tidak terputus bila SSH putus:
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.38 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.39 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Nama Usaha" --nama-pemilik "Nama Pemilik" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket nama-bucket \
      --s3-kredensial-file /root/s3-kredensial
@@ -81,6 +83,6 @@ Pemasang mencetak keadaan lisensi, lalu `SELESAI` beserta alamat back-office.
    Simpan `slorog-secrets.json` di pengelola sandi atau penyimpanan terenkripsi, tidak di bucket cadangan.
 2. **Masuk back-office** di `https://pos.perusahaan.co.id` dengan surel dan kata sandi pemilik.
 3. **Tambahkan kasir dan produk.** Kasir masuk ke aplikasi dengan PIN. Di Tim dan perangkat › Staf › **Tambah staf**, isi nama, peran Kasir, outlet, dan PIN kasir 6–12 digit tanpa urutan atau angka berulang. Lalu di Katalog › Produk › **Tambah produk**, tambahkan setidaknya satu produk.
-4. **Pasang kasir.** Pasang APK menurut [README](../README.md#aplikasi-kasir). Di back-office buka Tim dan perangkat › Perangkat, buka **Aktifkan kasir dengan QR dari back-office**, pilih outlet, lalu **Buat kode pasangan**. Back-office meminta kata sandi Anda lagi. Di aplikasi pilih **Pindai QR aktivasi** dan arahkan kameranya ke QR itu. Jangan pilih **Pasangkan dengan kode di layar**: cara itu untuk toko yang memakai server Slorog.
+4. **Pasang kasir.** Pasang APK menurut [README](../README.md#aplikasi-kasir). Di back-office buka Tim dan perangkat › Perangkat, buka **Aktifkan kasir dengan QR dari back-office**, pilih outlet, lalu **Buat kode pasangan**. Back-office meminta kata sandi Anda lagi. Di aplikasi pilih **Pindai QR aktivasi** dan arahkan kameranya ke QR itu. Kasir menampilkan alamat lengkap server dari QR, misalnya `https://api.pos.perusahaan.co.id`, dan memintanya dipastikan. Bila alamat itu server Anda, ketuk **Pasangkan ke server ini**; bila bukan, ketuk **Batal**. Jangan pilih **Pasangkan dengan kode di layar**: cara itu untuk toko yang memakai server Slorog.
 5. **Jual satu transaksi.** Di HP pilih kasir, ketik PIN-nya, buka shift, lalu jual. Penjualan tampil di Dasbor back-office begitu HP tersinkron.
 6. **Periksa lisensi** di Pengaturan › Lisensi: keadaan, tanggal berakhir, jumlah outlet, dan versi terbaru.

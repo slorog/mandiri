@@ -180,11 +180,12 @@ if [ ! -s "$SECRETS" ]; then
   S_DB=$(hex); S_APP=$(hex); S_OWNER=$(hex); S_PLATFORM=$(hex); S_MONITOR=$(hex)
   S_JWT=$(openssl genpkey -algorithm ed25519); S_INST=$(openssl genpkey -algorithm ed25519)
   S_PEPPER=$(openssl rand -hex 32); S_ANCHOR=$(openssl rand -hex 32); S_WEB=k1:$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+  S_SEAL=$(openssl rand -hex 32) # seals the TOTP secrets, the keys of the payment providers and the customers apart from the pepper (R4-4)
   # jq reads them from its environment: the arguments of a process are readable by every user of the host (/proc/PID/cmdline)
-  (export S_DB S_APP S_OWNER S_PLATFORM S_MONITOR S_JWT S_INST S_PEPPER S_ANCHOR S_WEB S_PGB
+  (export S_DB S_APP S_OWNER S_PLATFORM S_MONITOR S_JWT S_INST S_PEPPER S_ANCHOR S_SEAL S_WEB S_PGB
    jq -n '{db_password: env.S_DB, db_app_password: env.S_APP, db_owner_password: env.S_OWNER, db_platform_password: env.S_PLATFORM,
      db_monitor_password: env.S_MONITOR, jwt_key: env.S_JWT, installation_key: env.S_INST, pepper: env.S_PEPPER,
-     anchor_key: env.S_ANCHOR, web_session_keys: env.S_WEB, pgbackrest_secrets: env.S_PGB}') >"$SECRETS.new"
+     anchor_key: env.S_ANCHOR, seal_key: env.S_SEAL, web_session_keys: env.S_WEB, pgbackrest_secrets: env.S_PGB}') >"$SECRETS.new"
   chmod 0600 "$SECRETS.new"
   mv "$SECRETS.new" "$SECRETS"
   echo "rahasia dibuat: $SECRETS (0600 root). Simpan salinannya di luar server ini: tanpa berkas itu cadangan tidak bisa dibuka."
@@ -219,7 +220,8 @@ pin() { # pin NAME TAG: pulls the image, verifies its signature with the key of 
   digs=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REGISTRY/$1:$2")
   ref=$(awk -v p="$REGISTRY/$1@" 'index($0, p) == 1 && !n++' <<<"$digs")
   [ -n "$ref" ] || gagal "digest $REGISTRY/$1:$2 tidak terbaca"
-  "$COSIGN" verify --key "$ETC/cosign.pub" --insecure-ignore-tlog "$ref" >/dev/null 2>&1 ||
+  # the signature names the image and its version (R4-9): an older signed digest put under this tag is refused
+  "$COSIGN" verify --key "$ETC/cosign.pub" --insecure-ignore-tlog -a "pos.image=$1" -a "pos.version=$2" "$ref" >/dev/null 2>&1 ||
     gagal "tanda tangan $ref tidak sah: berhenti, tidak ada yang dipasang dari image ini"
   printf '%s' "$ref"
 }

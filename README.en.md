@@ -24,7 +24,7 @@
 
 Slorog Mandiri is the edition of Slorog that you install on your own server. The back office runs in a web browser. The till runs on Android phones and tablets and keeps selling when the internet is down. Store data stays on your server and is never sent to Slorog.
 
-This repository holds the installer `pos-install`, the guides for IT teams, and the public key to verify the images. The till app is on the [releases page](https://github.com/slorog/mandiri/releases). This page describes version **v0.1.0-rc.38**.
+This repository holds the installer `pos-install`, the guides for IT teams, and the public key to verify the images. The till app is on the [releases page](https://github.com/slorog/mandiri/releases). This page describes version **v0.1.0-rc.39**.
 
 The product and the guides are in Indonesian.
 
@@ -115,8 +115,8 @@ Every service runs on your server as a Docker container. The till stores each sa
 On the server, as a user with sudo:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.38/pos-install
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.38/SHA256SUMS
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.39/pos-install
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.39/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 chmod +x pos-install
 ```
@@ -129,7 +129,7 @@ Slorog sends you a licence code of the form `SLRG-XXXXX-XXXXX-XXXXX-XXXXX`. Run 
 
 ```
 tmux new -s slorog
-sudo ./pos-install --versi v0.1.0-rc.38 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
+sudo ./pos-install --versi v0.1.0-rc.39 --domain pos.perusahaan.co.id --email it@perusahaan.co.id \
      --kode SLRG-XXXXX-XXXXX-XXXXX-XXXXX --organisasi "Business Name" --nama-pemilik "Owner Name" \
      --s3-endpoint s3.contoh-penyedia.com --s3-region us-east-1 --s3-bucket bucket-name \
      --s3-kredensial-file /root/s3-kredensial
@@ -141,17 +141,17 @@ Installation takes about 30 minutes. The bucket set-up, the other options, and t
 
 The Slorog till runs on Android 7 or later. The APK of this version is on its release page:
 
-https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.38/slorog-kasir-v0.1.0-rc.38.apk
+https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.39/slorog-kasir-v0.1.0-rc.39.apk
 
 To verify it on a laptop, download the APK and `SHA256SUMS` into one folder:
 
 ```
-curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.38/slorog-kasir-v0.1.0-rc.38.apk
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.38/SHA256SUMS
+curl -fsSLO https://github.com/slorog/mandiri/releases/download/v0.1.0-rc.39/slorog-kasir-v0.1.0-rc.39.apk
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.39/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-On a Mac use `shasum -a 256 -c --ignore-missing SHA256SUMS`. It must print `slorog-kasir-v0.1.0-rc.38.apk: OK`.
+On a Mac use `shasum -a 256 -c --ignore-missing SHA256SUMS`. It must print `slorog-kasir-v0.1.0-rc.39.apk: OK`.
 
 To install it, copy the APK to the phone by USB cable, Google Drive, or a message to yourself. Open the file on the phone, allow "Install unknown apps", and choose Install. If Play Protect warns you, choose Details, then "Install anyway". A new version installs over the old one and keeps the data on the phone.
 
@@ -170,13 +170,13 @@ The terms of use are in the licence agreement you sign. The files in this reposi
 The installer and `pos-deploy` check the signature of every image before running it. Your security team can check them too, with [cosign](https://github.com/sigstore/cosign) and the public key in this repository:
 
 ```
-curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.38/cosign.pub
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.38
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.38
-cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.38
+curl -fsSLO https://raw.githubusercontent.com/slorog/mandiri/v0.1.0-rc.39/cosign.pub
+cosign verify --key cosign.pub --insecure-ignore-tlog -a pos.image=pos-api -a pos.version=v0.1.0-rc.39 ghcr.io/slorog/mandiri/pos-api:v0.1.0-rc.39
+cosign verify --key cosign.pub --insecure-ignore-tlog -a pos.image=pos-web -a pos.version=v0.1.0-rc.39 ghcr.io/slorog/mandiri/pos-web:v0.1.0-rc.39
+cosign verify --key cosign.pub --insecure-ignore-tlog -a pos.image=pos-deploy -a pos.version=v0.1.0-rc.39 ghcr.io/slorog/mandiri/pos-deploy:v0.1.0-rc.39
 ```
 
-The images are signed with the Slorog key and not recorded in the Rekor transparency log, so cosign needs `--insecure-ignore-tlog`. The key in `cosign.pub` is what vouches for them.
+The images are signed with the Slorog key and not recorded in the Rekor transparency log, so cosign needs `--insecure-ignore-tlog`. The key in `cosign.pub` is what vouches for them. Each signature also names the image and its version (`pos.image`, `pos.version`), so an older image signed in its day but put under a newer version tag is refused.
 
 ## Guides (in Indonesian)
 
@@ -184,7 +184,7 @@ The images are signed with the Slorog key and not recorded in the Rekor transpar
 |---|---|
 | [Memasang](panduan/pasang.md) (installing) | Server, DNS, backup bucket, the installer, and the first steps in the back office |
 | [Pemakaian harian: pemilik](panduan/pemilik.md) (daily use, owners) | The dashboard, sales, shifts and cash, stock, reports, and shop settings in the back office |
-| [Pemakaian harian: kasir](panduan/kasir.md) (daily use, cashiers) | Signing in with a PIN, opening a shift, selling, payment, receipts, working offline, and closing the shift on the till |
+| [Pemakaian harian: kasir](panduan/kasir.md) (daily use, cashiers) | Signing in with a PIN, opening a shift, selling, payment, receipts, tables and waiters, working offline, and closing the shift on the till |
 | [Memperbarui](panduan/pembaruan.md) (updating) | Updating with `pos-deploy` and returning to the previous version |
 | [Cadangan dan pemulihan](panduan/cadangan-pemulihan.md) (backup and restore) | The backup schedule, buckets, restore drills, and moving to a new VPS |
 | [Mengatasi masalah](panduan/masalah.md) (troubleshooting) | HTTPS, the licence, backups, and the diagnostic bundle |

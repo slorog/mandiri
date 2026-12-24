@@ -16,9 +16,9 @@ Untuk keluar, buka menu akun, yaitu inisial dan nama Anda (di HP, ada di dalam m
 
 ### Verifikasi dua langkah
 
-Pemilik dan Admin wajib memakai verifikasi dua langkah. Sepekan setelah akun dibuat, back-office hanya bisa dipakai untuk mengaktifkannya. Siapkan aplikasi autentikator di ponsel, lalu:
+Pemilik, Admin, dan Manajer wajib memakai verifikasi dua langkah sejak masuk pertama: sebelum aktif, back-office hanya bisa dipakai untuk mengaktifkannya. Siapkan aplikasi autentikator di ponsel, lalu:
 
-1. Pilih **Aktifkan sekarang** pada pengingat di atas halaman, atau buka menu akun › **Akun**.
+1. Masuk ke back-office. Selama verifikasi dua langkah belum aktif, halaman langsung menampilkan kartu **Verifikasi dua langkah**; bila tidak tampil, buka menu akun › **Akun**.
 2. Di kartu **Verifikasi dua langkah**, isi **Kata sandi saat ini**, lalu pilih **Lanjut**.
 3. Di aplikasi autentikator, ketuk Tambah atau +, lalu pindai QR di layar. QR ini berlaku 10 menit. Bila lewat, pilih **Mulai lagi**.
 4. Ketik kode yang tampil di aplikasi pada **Kode 6 digit dari aplikasi**, lalu pilih **Aktifkan**.
@@ -33,8 +33,9 @@ Tindakan penting meminta kata sandi Anda lagi bila konfirmasi terakhir sudah leb
 - membuat kode pasangan kasir;
 - menyimpan pengaturan harga;
 - mengubah struk atau Mode F&B;
-- mengunduh data toko;
-- menambah staf yang berakses back-office atau berperan selain Kasir dan Dapur;
+- mengunduh data toko atau daftar pelanggan;
+- menghapus data pribadi pelanggan;
+- menambah staf yang berakses back-office atau berperan selain Kasir, Pelayan, Dapur, dan Petugas;
 - mengganti peran atau surel staf.
 
 Di dialog **Konfirmasi kata sandi**, isi **Kata sandi**. Bila verifikasi dua langkah aktif, isi juga **Kode autentikator**. Pilih **Konfirmasi**, dan tindakannya langsung dilanjutkan.
@@ -58,11 +59,11 @@ Bagian atas memuat:
 - **Tunai** dan **QRIS** beserta porsinya;
 - **Jumlah transaksi** dan **Rata-rata per nota**.
 
-Tanda "Di server" beserta jamnya menunjukkan sampai kapan omzet dihitung. Setiap angka bisa dipilih untuk membuka transaksi di baliknya.
+Omzet sudah dikurangi retur pada tanggal returnya. Tanda "Di server" beserta jamnya menunjukkan sampai kapan omzet dihitung. Setiap angka bisa dipilih untuk membuka transaksi di baliknya.
 
 Pilih **Rincian** untuk melihat omzet per metode bayar. Pada rentang hari ini, rincian juga memuat omzet kemarin sehari penuh. Dasbor hanya menghitung penjualan yang sudah sampai di server, jadi penjualan kasir yang belum tersinkron menyusul.
 
-Di bawahnya ada **Omzet per jam**, **Produk teratas**, dan **Transaksi terbaru**. Pada rentang 7 dan 30 hari, grafiknya menjadi **Omzet per hari**; ketuk batangnya untuk melihat nota hari itu.
+Di bawahnya ada **Omzet per jam**, **Produk teratas**, dan **Transaksi terbaru**. Pada rentang 7 dan 30 hari, grafiknya menjadi **Omzet per hari**; ketuk batangnya untuk melihat nota hari itu. **Omzet per jam** menghitung penjualan apa adanya. Bila hari itu ada retur, nilainya tertulis di bawah grafiknya.
 
 ### Perlu perhatian
 
@@ -70,6 +71,7 @@ Daftar **Perlu perhatian** mengumpulkan hal yang perlu ditindak. Hal dari kemari
 
 - Kas kurang atau lebih, dengan cap **SELISIH**: kas yang dihitung saat tutup shift tidak sama dengan perkiraan. Buka shift-nya, lalu bicarakan dengan kasirnya.
 - Kas masuk atau kas keluar bertanda **Di atas batas**, **Penyetuju tidak sah**, atau **Tanpa tanda tangan**: uangnya sudah bergerak tanpa persetujuan yang sah. Server tetap mencatatnya dan menandainya. Tanyakan alasannya kepada kasir. Batasnya ada di [Pembatalan dan batas kas](#pembatalan-dan-batas-kas).
+- Retur atau retur uang muka bertanda **Penyetuju tidak sah** atau **Di atas batas**: uangnya sudah kembali ke pelanggan, tetapi persetujuannya tidak berlaku, misalnya karena penyetujunya tidak berhak atau persetujuannya tiba di server setelah kedaluwarsa. Pilih barisnya untuk membuka returnya, atau shift yang mengeluarkan uang mukanya. Tanyakan alasannya kepada kasir dan penyetujunya. Batasnya ada di [Retur](#retur).
 - Perangkat tertinggal sinkron, bertanda **Tertunda**: perangkat dengan shift berjalan tidak mengirim kabar lebih dari 15 menit, atau perangkat mana pun lebih dari 24 jam. Penjualannya tetap tercatat di perangkat dan tiba di server begitu tersambung internet. Periksa apakah perangkat menyala dan tersambung internet.
 - Data bertanda **Ditolak** atau **Tertahan**: data yang ditolak server tidak masuk laporan maupun kas. Hubungi dukungan Slorog agar datanya diperiksa dan dipulihkan. Data yang tertahan diterapkan sendiri begitu server siap. Bila masih tertahan besok, hubungi dukungan Slorog.
 - Nota dibatalkan, dengan cap **BATAL**: nilai, jam, alasan, yang membatalkan, dan yang menyetujui. Lima pembatalan terakhir setiap hari tampil di sini. Selebihnya ada di tab **Dibatalkan** pada halaman Transaksi.
@@ -80,7 +82,7 @@ Daftar **Perlu perhatian** mengumpulkan hal yang perlu ditindak. Hal dari kemari
 
 **Kas laci per shift** menampilkan sampai tiga shift hari ini:
 
-- **BERJALAN**: shift masih buka. Tampil kas awal, penjualan tunai, kas masuk, kas keluar, dan **Perkiraan di laci**.
+- **BERJALAN**: shift masih buka. Tampil kas awal, penjualan tunai, dan **Perkiraan di laci**, serta refund tunai, uang muka tunai, retur uang muka tunai, kas masuk, dan kas keluar bila ada.
 - **PAS** atau **SELISIH**: shift sudah ditutup. Tampil perkiraan di laci, kas yang dihitung, dan selisihnya.
 
 Pilih **Lihat semua shift** untuk daftar lengkapnya.
@@ -93,14 +95,15 @@ Buka Penjualan. Halaman **Transaksi** memuat penjualan yang sudah diterima serve
 2. Cari nomor nota atau nama kasir, atau saring dengan **Kasir** dan **Metode bayar**. **Hapus filter** mengembalikan daftar lengkap.
 3. Klik nomor nota untuk membuka **Detail transaksi**. Isinya:
    - **Ringkasan**: bruto, diskon, pajak, biaya layanan, pembulatan, dan total;
-   - **Barang**;
+   - **Barang**, beserta petugasnya untuk barang yang berkomisi;
    - **Pembayaran**, beserta nomor referensinya;
    - **Jejak**: waktu di perangkat dan waktu diterima server;
-   - **Pembatalan**, bila nota dibatalkan.
+   - **Pembatalan**, bila nota dibatalkan;
+   - **Retur**, bila ada barang yang dikembalikan: setiap retur dengan alasan, kasir, penyetuju, dan nilainya, bertaut ke detail returnya.
 
-Diskon manual tampil di ringkasan beserta alasannya dan nama yang menyetujuinya. Nota bertanda **luring** dibuat saat kasir tanpa internet, lalu dikirim begitu tersambung.
+Tab status memisahkan nota **Selesai**, **Dibatalkan**, **Retur sebagian**, dan **Diretur**. Diskon manual tampil di ringkasan beserta alasannya dan nama yang menyetujuinya. Nota bertanda **luring** dibuat saat kasir tanpa internet, lalu dikirim begitu tersambung.
 
-Back-office hanya menampilkan nota. Pembatalan dilakukan di aplikasi kasir.
+Pembatalan dan retur dilakukan di aplikasi kasir. Yang bisa diubah di back-office hanya petugas barang yang [berkomisi](#komisi-petugas), oleh Pemilik dan Admin: pilih ikon **Ganti petugas** di barangnya, pilih **Petugas** yang benar, isi **Alasan**, lalu pilih **Simpan**. Komisinya pindah ke petugas itu.
 
 ### Pembatalan dan batas kas
 
@@ -119,6 +122,34 @@ Batas kas masuk dan kas keluar berlaku untuk siapa pun yang mencatat di kasir:
 
 Catatan kas tanpa persetujuan yang sah tetap tersimpan dan muncul di Perlu perhatian. Batas ini tidak bisa diubah di back-office.
 
+### Retur
+
+Kasir membuat retur di aplikasi kasir bila pelanggan mengembalikan sebagian atau semua barang satu transaksi, juga sesudah shift-nya ditutup. Uang dikembalikan lewat metode bayar transaksinya, dihitung ulang bersama pajak, biaya layanan, dan pembulatannya. Uang tunai keluar dari laci shift yang sedang terbuka. Pembayaran nontunai, misalnya QRIS, Anda kembalikan sendiri lewat penyedia pembayarannya; Slorog hanya mencatatnya. Retur perlu disetujui:
+
+- Pemilik dan Admin boleh menyetujui retur apa pun.
+- Manajer boleh menyetujui retur yang diminta orang lain untuk transaksi orang lain, paling lama 7 hari sesudah transaksinya. Batasnya Rp500.000 untuk semua retur dari satu transaksi.
+- Kasir hanya bisa meminta.
+
+Buka Penjualan › **Retur**. Pilih **Tanggal**, lalu cari nomor retur, nomor nota asal, atau nama kasir atau penyetuju. Klik nomor retur untuk membuka **Detail retur**. Isinya:
+
+- **Ringkasan**: barang, biaya layanan, pajak, pembulatan, biaya metode bayar, dan jumlah yang dikembalikan;
+- **Barang yang kembali**, dan apakah setiap barang kembali ke stok;
+- **Alasan dan persetujuan**: alasan, kasir dan penyetuju, serta metode bayar pengembaliannya, dengan nilai tiap metode bila lebih dari satu;
+- **Jejak**: waktu di perangkat dan waktu diterima server;
+- **Tanda integritas**, bila ada.
+
+Barang yang kembali ke stok menambah stoknya dengan biaya asalnya. Refund tunai dan jumlah retur tampil di rincian shift.
+
+### Uang muka
+
+Kasir bisa menerima uang muka (DP) untuk pesanan yang ditahan, sekali atau beberapa kali, dengan metode bayar yang Anda aktifkan. Uang muka masuk ke laci shift yang menerimanya, tetapi belum menjadi penjualan. Saat pelanggan melunasi, seluruh pesanan tercatat sebagai satu penjualan pada hari pelunasan.
+
+- **Shift dan kas**: rincian shift memuat **Uang muka tunai** dan **Retur uang muka tunai**, dan keduanya ikut dihitung dalam kas yang diharapkan.
+- **Transaksi**: rincian penjualan menampilkan setiap uang muka sebagai pembayaran **Uang muka** dengan nomornya, misalnya UM0K12611080001.
+- **Papan tiket** (untuk outlet dengan Mode jasa): setiap tiket menyebut uang muka dan sisanya, dan di atas papan tampil jumlah **Uang muka tertahan**, yaitu uang pelanggan yang belum menjadi penjualan.
+
+Bila pelanggan batal, kasir mengembalikan setiap uang muka secara utuh lewat **Retur uang muka** dengan persetujuan seperti retur. Bila Anda membatalkan penjualan yang dibayar dengan uang muka, pesanannya terbuka lagi dan uang mukanya kembali tertahan; pakai lagi untuk pelunasan, atau kembalikan.
+
 ### Shift dan kas
 
 Buka Shift dan kas. Halaman **Shift** mendaftar shift kasir per perangkat. Shift dibuka dan ditutup di aplikasi kasir.
@@ -127,7 +158,7 @@ Buka Shift dan kas. Halaman **Shift** mendaftar shift kasir per perangkat. Shift
 2. Tab **Berjalan** memuat shift yang masih buka. Tab **Ditutup** memuat yang sudah selesai.
 3. Klik nama kasir untuk membuka rincian shift.
 
-Kartu **Kas laci** memuat kas awal, penjualan tunai, refund tunai, kas masuk, kas keluar, kas yang diharapkan, kas yang dihitung, dan selisihnya. Selisih minus berarti kas kurang, plus berarti kas lebih. Selama shift berjalan, angkanya bertambah setiap kali perangkat kasir tersinkron. Sesudah shift ditutup, angkanya sudah lengkap.
+Kartu **Kas laci** memuat kas awal, penjualan tunai, refund tunai, uang muka tunai yang diterima dan dikembalikan bila ada, kas masuk, kas keluar, kas yang diharapkan, kas yang dihitung, dan selisihnya. Selisih minus berarti kas kurang, plus berarti kas lebih. Selama shift berjalan, angkanya bertambah setiap kali perangkat kasir tersinkron. Sesudah shift ditutup, angkanya sudah lengkap.
 
 Daftar **Kas masuk dan keluar** memuat setiap catatan kas: kategori dan alasannya, yang mencatat, dan yang menyetujui.
 
@@ -218,15 +249,71 @@ Penjualan, stok keluar, dan opname yang menurunkan stok memakai stok tanpa tangg
 
 Contoh: susu UHT diterima dua kali, 10 pcs kedaluwarsa 1 Maret dan 10 pcs kedaluwarsa 1 April. Setelah 12 pcs terjual, batch 1 Maret habis dan batch 1 April bersisa 8 pcs.
 
+## Pelanggan
+
+Buka Pelanggan. Daftarnya memuat pelanggan yang didaftarkan kasir atau Anda, dengan kunjungan terakhir dan persetujuan promosinya. Nomor HP tampil dimasker. Cari dengan nama, 4 digit akhir, atau nomor HP lengkap.
+
+- **Mendaftarkan**: di kartu **Pelanggan baru**, isi nomor HP dan namanya. **Alamat** boleh dikosongkan. Bacakan teks persetujuannya, centang hanya yang disetujui pelanggan, lalu pilih **Daftarkan pelanggan**. Kasir mendaftarkannya saat menahan pesanan atau di layar Bayar.
+- **Riwayat belanja**: klik nama pelanggan, lalu buka tab **Transaksi**. Tab **Catatan** berisi catatan toko tentang pelanggan itu.
+- **Alamat untuk antar jemput**: klik nama pelanggan. Tab **Ringkasan** memuat nomor HP lengkap dan alamatnya, dan di situ juga Anda mengubahnya. Hanya Pemilik, Admin, dan Manajer yang bisa membacanya; aplikasi kasir tidak menampilkannya.
+- **Ekspor CSV**: mengunduh semua pelanggan dengan nomor HP lengkap, alamat, catatan, dan persetujuannya. Hanya Pemilik dan Admin yang bisa melakukannya.
+- **Permintaan pelanggan atas datanya**: di halaman pelanggan itu, ikon **Unduh data pelanggan ini** membuat salinan datanya, dan ikon **Hapus data** menghapus nama, nomor HP, alamat, dan catatannya untuk selamanya. Riwayat penjualannya tetap ada tanpa nama. Hanya Pemilik dan Admin yang bisa melakukannya.
+
+HP kasir hanya menyimpan nama dan 4 digit akhir nomornya.
+
 ## Laporan
 
-Buka Laporan. Halaman **Laporan penjualan** memuat penjualan yang sudah diterima server, menurut tanggal bisnis outlet. Rentang awalnya bulan ini.
+Buka Laporan. Ada lima halaman: Laporan penjualan, Laba, Laporan pesanan, Laporan mesin, dan Komisi. Rentang awalnya bulan ini.
+
+### Laporan penjualan
+
+Halaman ini memuat penjualan yang sudah diterima server, menurut tanggal bisnis outlet.
 
 1. Pilih **Tanggal**. Rentang paling panjang 92 hari.
-2. Baca **Ringkasan**: Transaksi, Omzet, Pajak, Layanan, dan Dibatalkan. Omzet adalah tagihan nota yang tidak dibatalkan, termasuk pajak, biaya layanan, dan pembulatan, sebelum biaya metode bayar.
+2. Baca **Ringkasan**: Transaksi, Omzet, Pajak, Layanan, Retur, dan Dibatalkan. Omzet adalah tagihan nota yang tidak dibatalkan, dikurangi retur pada tanggal returnya, termasuk pajak, biaya layanan, dan pembulatan, sebelum biaya metode bayar.
 3. **Per hari** memuat angka setiap hari. Klik tanggalnya untuk membuka transaksinya.
 4. **Per metode bayar** memuat jumlah transaksi dan nilainya untuk setiap metode.
-5. Untuk pembukuan, pilih ikon **Unduh CSV** di kartu Ringkasan. Berkasnya memuat transaksi dan omzet per hari, lalu total, pajak, layanan, dan nilai yang dibatalkan.
+5. Untuk pembukuan, pilih ikon **Unduh CSV** di kartu Ringkasan. Berkasnya memuat transaksi dan omzet per hari, lalu total, pajak, layanan, retur, dan nilai yang dibatalkan.
+
+### Laba
+
+Halaman **Laba** hanya untuk Pemilik, Admin, dan Pengamat. Susunannya dari atas ke bawah:
+
+- **Pendapatan bersih** adalah penjualan kotor dikurangi diskon, retur, dan pajak yang sudah termasuk di harga.
+- **Laba kotor** adalah pendapatan bersih dikurangi **HPP**, yaitu harga beli barang yang terjual.
+- **Laba** adalah laba kotor dikurangi stok keluar dan selisih opname, pengeluaran dari laci, dan biaya tercatat.
+
+Biaya yang tidak dibayar dari laci, misalnya gaji, sewa, dan listrik, dicatat sendiri:
+
+1. Pilih **Catat biaya**.
+2. Isi **Kategori**, **Jumlah (Rp)**, dan **Tanggal biaya**, lalu **Catatan** bila perlu.
+3. Pilih **Simpan biaya**. Biayanya tampil di **Biaya tercatat** dan mengurangi laba tanggal itu.
+
+Biaya yang salah dibatalkan dengan ikon **Batalkan biaya** beserta alasannya, lalu dicatat ulang. Mencatat dan membatalkan biaya hanya untuk Pemilik dan Admin.
+
+- Belanja stok bukan biaya: nilainya dihitung sebagai HPP saat barangnya terjual, atau sebagai stok keluar saat dipakai. Bila stok dibeli dengan uang laci dan juga Anda catat sebagai penerimaan barang, jangan pilih jenis **Pengeluaran operasional** untuk kas keluarnya, karena belanja itu akan terhitung dua kali.
+- Barang berstok yang terjual tanpa harga beli membuat labanya bertanda **perkiraan**. Isi harga belinya saat [penerimaan barang](#penerimaan-barang).
+- Uang muka yang belum dilunasi bukan penjualan. Penyusutan, bunga, dan pajak penghasilan tidak dihitung.
+
+### Laporan pesanan
+
+Halaman **Laporan pesanan** untuk outlet yang menyalakan [Mode jasa](#mode-jasa) atau pesanan berstatus. Isinya pesanan menurut tanggal masuknya: jumlah pesanan, yang selesai, omzet, yang sudah dibayar termasuk uang muka, dan yang belum dibayar. Selesai berarti sudah di status terakhir, misalnya Diambil; pesanan yang dibayar di depan belum dihitung selesai sebelum itu. Pesanan yang dibatalkan dihitung terpisah. Laporan ini paling awal 90 hari ke belakang, karena pesanan yang selesai dihapus sesudahnya; penjualannya tetap ada di Laporan penjualan.
+
+Penjualan yang bagiannya dipisah dan dibayar lebih dulu (**Pisah tagihan**) hanya ada di Laporan penjualan.
+
+### Laporan mesin
+
+Halaman **Laporan mesin** untuk outlet yang mendaftarkan [mesin](#mesin). Isinya setiap mesin yang dijalankan penjualan pada rentang itu, paling panjang 92 hari: berapa kali, berapa lama, dan pendapatannya. Lama adalah waktu yang dibeli pelanggan. Pendapatan sudah dikurangi diskon dan retur, dan transaksi yang dibatalkan tidak dihitung. Ikon **Unduh CSV** menyimpan tabelnya.
+
+### Komisi
+
+Halaman **Komisi** hanya untuk Pemilik, Admin, dan Pengamat. Isinya komisi setiap petugas pada rentang itu, paling panjang 92 hari. Cara menyiapkannya ada di [Komisi petugas](#komisi-petugas).
+
+1. Baca **Per petugas**. **Dasar** adalah penjualan bersih sesudah diskon dan retur, tanpa pajak dan biaya layanan. **Total** adalah komisi sesudah dikurangi yang **Dicabut retur**.
+2. Klik nama petugas untuk membuka **Rincian** setiap notanya.
+3. Pilih ikon **Unduh CSV** di kartunya untuk menyimpan tabelnya.
+
+Retur mengurangi komisi pada tanggal returnya, dan penjualan yang dibatalkan tidak dihitung. Aturan komisi yang diubah hanya berlaku untuk penjualan sesudahnya. Slorog tidak membayarkan komisi dan tidak menghitung gaji.
 
 ## Mengatur toko
 
@@ -296,17 +383,81 @@ Mode F&B untuk kafe dan warung yang memakai tiket dapur. Buka Pengaturan › Mod
 
 Barang tanpa kategori masuk ke dapur. Rute bar memakai printer dapur bila kasir tidak punya printer bar. Printer dapur dan bar dipasang di menu Printer aplikasi kasir.
 
+### Layanan meja
+
+Layanan meja untuk kafe dan rumah makan yang melayani di meja. Pelayan mencatat pesanan per meja di HP-nya, tiket dapurnya tercetak, lalu kasir menerima bayarannya. Buka Pengaturan › Meja.
+
+1. Perbarui aplikasi kasir di semua HP outlet ini lebih dulu. Aplikasi versi lama tidak mengenal meja dan tetap meminta pelayan membuka shift.
+2. Di kartu **Area dan meja**, pilih **Tambah area**. Area baru langsung berisi meja 1. Isi nama areanya, misalnya Dalam, lalu pilih **Tambah meja** sampai mejanya lengkap. Ulangi untuk area lain, misalnya Teras, lalu pilih **Simpan meja**.
+3. Nyalakan sakelar **Layanan meja** sampai tertulis **Menyala**.
+4. Nyalakan juga [Mode F&B](#mode-fb) agar pesanan pelayan tercetak di dapur.
+5. Tambahkan pelayan di [Staf](#staf) dengan peran **Pelayan**, lalu pasangkan HP-nya seperti [perangkat kasir](#perangkat-kasir) lain.
+
+Setelah HP menyinkron, aplikasi kasir punya menu **Meja** yang menampilkan setiap meja dengan statusnya: kosong, terisi, atau tagihan dicetak. Pelayan mencatat pesanan dan mengirimnya ke dapur tanpa membuka shift, tetapi tidak bisa menerima bayaran. Pesanan sampai ke kasir saat pelayan memilih **Serahkan ke kasir**, dan langkah ini butuh internet.
+
+Selama internet outlet mati, kasir bisa masuk di HP pelayan dengan PIN-nya dan menerima bayaran di HP itu. Uangnya masuk shift di HP pelayan, yang ditutup setelah internet kembali. Cara ini hanya bisa bila kasir sudah pernah masuk di HP pelayan itu saat internet menyala.
+
+Setiap HP pelayan yang dipasangkan dihitung satu stasiun paket Anda. Mematikan Layanan meja tidak menghapus daftar mejanya.
+
+### Mode jasa
+
+Mode jasa untuk laundry, salon, dan bengkel kecil. Setiap pesanan yang ditahan menjadi tiket bernomor dengan pelanggan, janji selesai, dan status, dari **Diterima** sampai **Diambil**. Buka Pengaturan › Pesanan berstatus.
+
+1. Perbarui aplikasi kasir di semua HP outlet ini lebih dulu. Aplikasi versi lama tidak menampilkan pelanggan dan janji selesai tiketnya.
+2. Di Katalog, buka setiap layanan dan isi **Lama pengerjaan**, misalnya 3 hari. Janji selesai tiket mengikuti layanan yang paling lama. Untuk layanan per kg atau per m², nyalakan juga **Jumlah desimal** dan pilih satuannya (lihat [Katalog](#katalog)).
+3. Kembali ke Pesanan berstatus. Di kartu **Mode jasa**, nyalakan sakelarnya sampai tertulis **Menyala**. **Pesanan berstatus** ikut menyala.
+4. Bila perlu, sesuaikan **Daftar status**, 2 sampai 8 status, lalu pilih **Simpan status**. Status terakhir menutup tiket yang sudah lunas. Saat tiket sampai di status sebelum yang terakhir, bawaannya **Siap**, kasir bisa mengabari pelanggan lewat WhatsApp.
+
+Kasir memakainya setelah sinkron. Setiap tiket wajib memegang pelanggan dengan nomor HP, dan nota ambil ber-QR tercetak di printer struk. Caranya ada di [panduan kasir](kasir.md#10-tiket-jasa-laundry-salon-servis).
+
+Penjualan › **Papan tiket** menampilkan tiket yang masih terbuka di satu outlet: pelanggannya, janji selesainya, serta uang muka dan sisanya. Halaman ini hanya untuk dilihat, dan dimuat ulang sendiri setiap 30 detik. Statusnya diubah di kasir. Cari dengan nomor tiket, nama, 4 digit akhir, atau nomor HP lengkap.
+
+Tiket yang sudah diambil tetap tampil selama belum beres: di kolom **Diambil, belum bayar** sampai dilunasi, dan di kolom **Diambil, DP belum kembali** bila sudah lunas tetapi masih menahan uang muka. Kembalikan uang mukanya di kasir lewat **Retur uang muka**.
+
+Usaha yang hanya butuh nomor pesanan dan status, tanpa pelanggan dan janji selesai, cukup menyalakan **Pesanan berstatus**.
+
+### Mesin
+
+Halaman ini untuk laundry koin dan usaha lain yang menyewakan alat per waktu. Kasir memilih mesinnya saat menjual, lalu setiap HP kasir di outlet itu menampilkan mesin mana yang kosong dan mana yang berjalan sampai jam berapa. Buka Pengaturan › Mesin.
+
+1. Perbarui aplikasi kasir di semua HP outlet ini lebih dulu. Aplikasi versi lama menjual produknya tanpa menanyakan mesin.
+2. Tambahkan mesin di kelompoknya: **Mesin cuci**, **Pengering**, atau **Alat lain**. Beri nama yang tertulis di mesinnya, misalnya Cuci 1 (10 kg), lalu pilih **Simpan mesin**. Satu outlet memuat paling banyak 100 mesin.
+3. Di Katalog, buka produknya, misalnya Cuci 10 kg. Isi **Lama pengerjaan**, misalnya 45 menit, lalu pilih jenis mesinnya di **Dijalankan di mesin**. Lamanya 1 menit sampai 24 jam.
+
+Mesin dihitung berjalan sejak penjualannya dibayar. Jumlah 2 berarti dua kali lama pengerjaan. Aplikasi tidak tersambung ke mesinnya, jadi yang tampil adalah waktu yang dibeli pelanggan, bukan keadaan mesin sebenarnya. HP kasir lain melihat penjualan baru setelah menyinkron, biasanya dalam 30 detik. Cara memakainya ada di [panduan kasir](kasir.md#memilih-mesin).
+
+Mesin yang dihapus dari daftar tidak tampil lagi di kasir. Penjualannya tetap ada di [Laporan mesin](#laporan-mesin).
+
+### Komisi petugas
+
+Bagian ini untuk toko yang memberi komisi kepada orang yang mengerjakan atau menjual, misalnya salon dan laundry. Kasir memilih petugasnya saat menjual, dan komisinya terkumpul di [Laporan › Komisi](#komisi).
+
+1. Perbarui aplikasi kasir di semua HP lebih dulu. Aplikasi versi lama menjual barangnya tanpa mencatat petugas.
+2. Di Tim dan perangkat › Staf, tambahkan orangnya dengan peran **Petugas** (lihat [Staf](#staf)). Kasir atau manajer yang ikut mengerjakan tidak perlu ditambahkan lagi; namanya juga bisa dipilih.
+3. Di Katalog, buka produknya, lalu isi **Komisi petugas**. Untuk semua produk di satu kategori, pilih ikon **Komisi** di baris kategorinya.
+
+Pilihannya:
+
+- **Persen**: dihitung dari penjualan sesudah diskon, tanpa pajak dan biaya layanan. Potong rambut Rp50.000 dengan komisi 10% memberi Rp5.000.
+- **Rupiah per satuan**: 3,5 kg dengan komisi Rp500 per kg memberi Rp1.750.
+- **Tanpa komisi**: kasir tidak menanyakan petugasnya.
+- **Ikuti kategori**, pada produk: memakai aturan kategorinya. Aturan di produk mengalahkan aturan di kategori.
+
+Isi 0 bila Anda hanya ingin mencatat siapa yang mengerjakan. Struk tidak menyebut petugas. Cara memilihnya ada di [panduan kasir](kasir.md#memilih-petugas).
+
 ### Katalog
 
 **Produk.** Buka Katalog › Produk › **Tambah produk**.
 
 1. Di **Info dasar**, isi **Nama produk**, **Kategori**, **Deskripsi**, dan **Nomor urut**.
 2. Di **Varian, SKU, barcode, dan harga**, isi harga varian Standar. Untuk ukuran atau rasa lain, pilih **Tambah varian**. Setiap varian punya SKU, barcode, dan harga sendiri.
-3. Bila perlu, nyalakan **Harga diketik kasir** untuk jasa atau barang yang harganya berubah-ubah. Nyalakan **Jumlah desimal** untuk barang yang dijual per berat atau ukuran, seperti gula curah per kg.
+3. Bila perlu, nyalakan **Harga diketik kasir** untuk jasa atau barang yang harganya berubah-ubah. Nyalakan **Jumlah desimal** untuk barang atau jasa yang dijual per berat atau ukuran, seperti gula curah atau cucian per kg, lalu pilih **Satuan**-nya.
 4. Atur **Stok** (lihat [Stok](#stok)), **Keadaan**, serta **Pajak dan biaya layanan**.
 5. Pilih **Simpan produk**.
 
 Produk yang tidak dijual lagi diarsipkan dengan ikon **Arsipkan**, sehingga tidak tampil di kasir. Kembalikan dari tab **Diarsipkan** dengan ikon **Pulihkan**.
+
+**Tarif per m² dan jumlah minimum.** Keduanya tampil setelah **Jumlah desimal** dinyalakan. Bila **Satuan**-nya m², kasir mengisi panjang dan lebar, dan aplikasi menghitung luasnya. Di **Jumlah minimum (opsional)**, isi misalnya 3 kg: cucian 1,8 kg lalu ditagih 3 kg, dan struknya menyebut 1,8 kg. Minimum cocok untuk jasa. Untuk barang yang dilacak stoknya, stok berkurang sebesar jumlah yang ditagih. Perbarui dulu aplikasi kasir di semua HP; aplikasi versi lama tidak mengenal minimum dan meminta satu angka untuk m².
 
 **Satuan dan harga grosir.** Barang yang juga dijual per dus, renteng, atau satuan lain diatur di folder **Satuan dan harga grosir**. Folder ini muncul setelah produk disimpan. Stok selalu dihitung dalam satuan dasar, misalnya pcs.
 
@@ -336,7 +487,7 @@ Buka Tim dan perangkat › Staf. Staf masuk ke kasir dengan PIN, atau ke back-of
 2. Bila staf perlu membuka back-office, centang **Beri akses back-office (email dan kata sandi)**, lalu isi **Email** dan **Kata sandi** (minimal 12 karakter).
 3. Pilih **Tambah staf**.
 
-Peran yang tersedia: Pemilik, Admin, Manajer, Kasir, Dapur, dan Pengamat. Toko harus selalu punya paling sedikit satu pemilik aktif.
+Peran yang tersedia: Pemilik, Admin, Manajer, Kasir, Dapur, Pelayan, Petugas, dan Pengamat. Pelayan mencatat pesanan dan mengirimnya ke dapur tanpa menerima bayaran (lihat [Layanan meja](#layanan-meja)). Petugas hanya dipilih kasir sebagai yang mengerjakan penjualan (lihat [Komisi petugas](#komisi-petugas)). Petugas tidak masuk ke kasir maupun back-office, jadi tidak perlu PIN. Toko harus selalu punya paling sedikit satu pemilik aktif.
 
 Setiap baris staf punya ikon:
 
@@ -366,7 +517,9 @@ Buka Tim dan perangkat › Riwayat keamanan. Pilih **Rentang**: 7, 30, atau 90 h
 
 ### Data dan privasi
 
-Buka Pengaturan › Data dan privasi, lalu pilih **Unduh data toko**. Hanya pemilik toko yang bisa mengunduhnya. Hasilnya satu berkas ZIP berisi CSV katalog, penjualan, shift dan kas, serta stok, yang terbuka di Excel atau Google Sheets. Setiap unduhan tercatat di riwayat keamanan.
+Buka Pengaturan › Data dan privasi, lalu pilih **Unduh data toko**. Hanya pemilik toko yang bisa mengunduhnya. Hasilnya satu berkas ZIP berisi CSV katalog, penjualan, shift dan kas, stok, serta pembelian, untuk Google Sheets atau Excel. Data pelanggan tidak ada di dalamnya: unduh dengan **Ekspor CSV** di halaman [Pelanggan](#pelanggan). Setiap unduhan tercatat di riwayat keamanan.
+
+Pemisah kolomnya koma. Di Excel, jangan klik dua kali berkasnya: pilih **Data** › **Dari Teks/CSV**, pilih berkasnya, lalu pilih pemisah **Koma**. Bila dibuka langsung, Excel berbahasa Indonesia menaruh semua isi baris di satu kolom.
 
 ### Lisensi
 
